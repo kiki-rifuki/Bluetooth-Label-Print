@@ -28,6 +28,9 @@
     <string name="settings_preview">Preview label pertama</string>
     <string name="preview_size">%1$d x %2$d mm</string>
     <string name="preview_count">%1$d label</string>
+    <string name="preview_caption">%1$d x %2$d mm / %3$d label</string>
+    <string name="size_summary">%1$d x %2$d mm</string>
+    <string name="grid_summary">%1$d x %2$d</string>
     <string name="action_choose_printer">Pilih printer</string>
     <string name="settings_preview_empty">Pilih PDF dulu untuk melihat preview.</string>
 
@@ -60,6 +63,7 @@
     <string name="settings_scale">Skala</string>
     <string name="settings_scale_fit">Muat (fit)</string>
     <string name="settings_scale_fill">Penuh (fill)</string>
+    <string name="settings_offset">Offset</string>
     <string name="settings_offset_x">Offset x (dot)</string>
     <string name="settings_offset_y">Offset y (dot)</string>
 
@@ -86,6 +90,8 @@
     <string name="print_sent">%1$d label terkirim</string>
     <string name="print_failed_title">Gagal</string>
     <string name="action_retry">Coba lagi</string>
+    <string name="print_counter">%1$d / %2$d</string>
+    <string name="print_sending">Mengirim ke printer</string>
     <string name="print_log">Log</string>
 
     <string name="error_range">Harus %1$d sampai %2$d</string>

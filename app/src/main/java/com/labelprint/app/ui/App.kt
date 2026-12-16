@@ -46,10 +46,22 @@ fun App(model: AppViewModel) {
     var screenName by rememberSaveable { mutableStateOf(Screen.File.name) }
     var expandedSection by rememberSaveable { mutableStateOf(SettingsSection.Label.name) }
     var pickingPrinter by rememberSaveable { mutableStateOf(false) }
+    var pendingPrint by rememberSaveable { mutableStateOf(false) }
+    var overlayVisible by rememberSaveable { mutableStateOf(false) }
     val screen = Screen.valueOf(screenName)
     val motion = rememberMotionEnabled()
     val shift = with(LocalDensity.current) { 24.dp.roundToPx() }
     val duration = if (motion) 250 else 0
+    val requestPrint = {
+        if (model.settings.printerAddress.isBlank()) {
+            model.refreshPrinters()
+            pendingPrint = true
+            pickingPrinter = true
+        } else {
+            overlayVisible = true
+            model.print()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -138,7 +150,7 @@ fun App(model: AppViewModel) {
                 when (current) {
                     Screen.File -> FileScreen(
                         model = model,
-                        onPrint = model::print,
+                        onPrint = requestPrint,
                     )
 
                     Screen.Settings -> SettingsScreen(
@@ -161,8 +173,22 @@ fun App(model: AppViewModel) {
                         )
                     )
                     pickingPrinter = false
+                    if (pendingPrint) {
+                        pendingPrint = false
+                        overlayVisible = true
+                        model.print()
+                    }
                 },
-                onDismiss = { pickingPrinter = false },
+                onDismiss = {
+                    pickingPrinter = false
+                    pendingPrint = false
+                },
+            )
+        }
+        if (overlayVisible) {
+            PrintOverlay(
+                model = model,
+                onClose = { overlayVisible = false },
             )
         }
     }

@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.AppViewModel
 import com.labelprint.app.R
+import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.PrinterSettings
 
 @Composable
@@ -61,15 +62,15 @@ fun SettingsScreen(model: AppViewModel) {
         )
         NumberField(
             label = stringResource(R.string.settings_margin_x),
-            value = settings.marginXMm,
+            value = settings.marginXDots,
             range = PrinterSettings.MARGIN_RANGE,
-            onValueChange = { model.updateSettings(settings.copy(marginXMm = it)) },
+            onValueChange = { model.updateSettings(settings.copy(marginXDots = it)) },
         )
         NumberField(
             label = stringResource(R.string.settings_margin_y),
-            value = settings.marginYMm,
+            value = settings.marginYDots,
             range = PrinterSettings.MARGIN_RANGE,
-            onValueChange = { model.updateSettings(settings.copy(marginYMm = it)) },
+            onValueChange = { model.updateSettings(settings.copy(marginYDots = it)) },
         )
         NumberField(
             label = stringResource(R.string.settings_density),
@@ -100,6 +101,27 @@ fun SettingsScreen(model: AppViewModel) {
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(settings.printerName.ifBlank { stringResource(R.string.printer_none) })
+            }
+        }
+
+        Text(stringResource(R.string.settings_cut_mode))
+        CutMode.entries.forEach { mode ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectable(
+                        selected = settings.cutMode == mode,
+                        role = Role.RadioButton,
+                        onClick = { model.updateSettings(settings.copy(cutMode = mode)) },
+                    )
+                    .heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = settings.cutMode == mode, onClick = null)
+                Text(
+                    text = cutModeLabel(mode),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
             }
         }
     }

@@ -40,6 +40,7 @@ fun PrintScreen(model: AppViewModel) {
         Text(stringResource(R.string.print_summary_gap, settings.gapMm))
         Text(stringResource(R.string.print_summary_density, settings.density))
         Text(stringResource(R.string.print_summary_speed, settings.speed))
+        Text(stringResource(R.string.print_summary_cut, cutModeLabel(settings.cutMode)))
         Text(
             stringResource(
                 R.string.print_summary_printer,

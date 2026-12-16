@@ -1,5 +1,6 @@
 package com.labelprint.app.printer
 
+import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.LabelItem
 import com.labelprint.app.data.PrinterSettings
 import org.junit.Assert.assertEquals
@@ -7,51 +8,72 @@ import org.junit.Test
 
 class TsplTest {
 
-    private val settings = PrinterSettings(
+    private val reference = PrinterSettings(
         labelWidthMm = 50,
-        labelHeightMm = 40,
-        gapMm = 2,
-        marginXMm = 3,
-        marginYMm = 4,
+        labelHeightMm = 30,
+        gapMm = 3,
+        marginXDots = 20,
+        marginYDots = 20,
         density = 8,
-        speed = 3,
+        speed = 4,
+        cutMode = CutMode.PerLabel,
+    )
+
+    private val referenceJob = listOf(
+        LabelItem(1, "Label A", 2),
+        LabelItem(2, "Label B", 1),
     )
 
     @Test
-    fun `job starts with label setup`() {
-        val text = Tspl.job(settings, listOf(LabelItem(1, "Halo", 1))).toString(Charsets.ISO_8859_1)
-        val header = text.lines().take(4)
-        assertEquals("SIZE 50 mm,40 mm", header[0])
-        assertEquals("GAP 2 mm,0 mm", header[1])
-        assertEquals("DENSITY 8", header[2])
-        assertEquals("SPEED 3", header[3])
+    fun `job matches TSPL reference example`() {
+        val expected = listOf(
+            "SIZE 50 mm,30 mm",
+            "GAP 3 mm,0 mm",
+            "DIRECTION 0",
+            "DENSITY 8",
+            "SPEED 4",
+            "SET CUTTER 1",
+            "CLS",
+            "TEXT 20,20,\"3\",0,1,1,\"Label A\"",
+            "PRINT 1,2",
+            "CLS",
+            "TEXT 20,20,\"3\",0,1,1,\"Label B\"",
+            "PRINT 1,1",
+            "",
+        ).joinToString("\r\n")
+
+        assertEquals(expected, Tspl.job(reference, referenceJob).toString(Charsets.US_ASCII))
     }
 
     @Test
-    fun `copies repeat the label block`() {
-        val bytes = Tspl.job(settings, listOf(LabelItem(1, "Halo", 3)))
-        val text = bytes.toString(Charsets.ISO_8859_1)
-        assertEquals(3, Regex("PRINT 1,1").findAll(text).count())
-        assertEquals(3, Regex("TEXT ").findAll(text).count())
+    fun `cut mode picks the cutter command`() {
+        val batch = Tspl.job(reference.copy(cutMode = CutMode.PerBatch), referenceJob)
+            .toString(Charsets.US_ASCII)
+        val off = Tspl.job(reference.copy(cutMode = CutMode.Off), referenceJob)
+            .toString(Charsets.US_ASCII)
+
+        assertEquals(true, batch.contains("\r\nSET CUTTER BATCH\r\n"))
+        assertEquals(true, off.contains("\r\nSET CUTTER OFF\r\n"))
     }
 
     @Test
-    fun `no cut command is generated`() {
-        val text = Tspl.job(settings, listOf(LabelItem(1, "A", 2))).toString(Charsets.ISO_8859_1)
-        assertEquals(false, text.contains("CUT"))
+    fun `copies go to PRINT`() {
+        val text = Tspl.job(reference, listOf(LabelItem(1, "A", 7))).toString(Charsets.US_ASCII)
+        assertEquals(true, text.contains("PRINT 1,7"))
+        assertEquals(1, Regex("CLS").findAll(text).count())
     }
 
     @Test
-    fun `text is placed at margin and quotes are escaped`() {
-        val text = Tspl.job(settings, listOf(LabelItem(1, "ukuran \"L\"", 1)))
-            .toString(Charsets.ISO_8859_1)
-        assertEquals(true, text.contains("TEXT 3 mm,4 mm,\"3\",0,1,1,\"ukuran 'L'\""))
+    fun `quotes in label text are escaped`() {
+        val text = Tspl.job(reference, listOf(LabelItem(1, "ukuran \"L\"", 1)))
+            .toString(Charsets.US_ASCII)
+        assertEquals(true, text.contains("TEXT 20,20,\"3\",0,1,1,\"ukuran 'L'\""))
     }
 
     @Test
-    fun `blank and zero copy labels print nothing`() {
-        val text = Tspl.job(settings, listOf(LabelItem(1, "", 2), LabelItem(2, "A", 0)))
-            .toString(Charsets.ISO_8859_1)
+    fun `blank and zero copy labels are skipped`() {
+        val text = Tspl.job(reference, listOf(LabelItem(1, "", 2), LabelItem(2, "A", 0)))
+            .toString(Charsets.US_ASCII)
         assertEquals(false, text.contains("PRINT"))
     }
 }

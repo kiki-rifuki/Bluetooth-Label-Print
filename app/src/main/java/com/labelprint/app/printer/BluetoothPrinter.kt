@@ -8,6 +8,7 @@ import java.util.UUID
 
 object BluetoothPrinter {
 
+    // shortcut: Bluetooth saja, tambah USB/LAN kalau Kiki minta
     private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
 
     fun pairedPrinters(context: Context): List<PrinterOption> {
@@ -19,7 +20,7 @@ object BluetoothPrinter {
         }
     }
 
-    fun send(context: Context, address: String, data: ByteArray) {
+    fun send(context: Context, address: String, bytes: ByteArray) {
         val adapter = adapter(context) ?: throw IllegalStateException("Bluetooth tidak tersedia")
         if (!adapter.isEnabled) throw IllegalStateException("Bluetooth mati")
         val device = adapter.getRemoteDevice(address)
@@ -28,7 +29,7 @@ object BluetoothPrinter {
         try {
             socket.connect()
             socket.outputStream.use {
-                it.write(data)
+                it.write(bytes)
                 it.flush()
             }
         } finally {

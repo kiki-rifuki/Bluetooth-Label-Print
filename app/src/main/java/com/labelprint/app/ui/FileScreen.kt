@@ -2,8 +2,8 @@ package com.labelprint.app.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,26 +18,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,69 +48,42 @@ fun FileScreen(model: AppViewModel, onPrint: () -> Unit) {
     val pages = model.files.sumOf { it.pageCount }
     val labels = pages * settings.cellCount
     val pick = { picker.launch(arrayOf("application/pdf")) }
-    val pickLabel = stringResource(R.string.file_pick_pdf)
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (model.files.isEmpty()) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(20.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .clickable(role = Role.Button, onClick = pick)
-                    .semantics { contentDescription = pickLabel },
-                contentAlignment = Alignment.Center,
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val lineColor = MaterialTheme.colorScheme.outline
-                Canvas(modifier = Modifier.matchParentSize()) {
-                    drawRoundRect(
-                        color = lineColor,
-                        topLeft = Offset.Zero,
-                        size = Size(size.width, size.height),
-                        cornerRadius = CornerRadius(28.dp.toPx()),
-                        style = Stroke(
-                            width = 2.dp.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f), 0f),
-                        ),
-                    )
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(48.dp),
-                    )
-                    Text(
-                        text = pickLabel,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.file_empty),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                LineButton(
+                    text = stringResource(R.string.action_add_pdf),
+                    onClick = pick,
+                )
             }
         } else {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                FilledTonalButton(
+                LineButton(
+                    text = stringResource(R.string.action_add_pdf),
                     onClick = pick,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(R.string.action_add_pdf))
-                }
+                )
             }
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
                 items(model.files, key = { it.id }) { file ->
-                    FileCard(
+                    FileRow(
                         file = file,
                         onCopies = { model.updateCopies(file.id, it) },
                         onDelete = { model.removeFile(file.id) },
@@ -131,7 +96,7 @@ fun FileScreen(model: AppViewModel, onPrint: () -> Unit) {
                 text = message,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
         ActionBar(
@@ -143,47 +108,81 @@ fun FileScreen(model: AppViewModel, onPrint: () -> Unit) {
 }
 
 @Composable
-private fun FileCard(
+private fun FileRow(
     file: PdfFileItem,
     onCopies: (Int) -> Unit,
     onDelete: () -> Unit,
 ) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 12.dp),
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Thumbnail(file = file)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp),
+            ) {
                 Text(
                     text = middleEllipsis(file.name),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = Tech.Data,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
                 )
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = stringResource(R.string.action_delete_file),
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.file_pages_short, file.pageCount),
+                    style = Tech.Small,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Text(
-                text = stringResource(R.string.file_pages, file.pageCount),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Stepper(
                 value = file.copies,
                 range = PrinterSettings.COPIES_RANGE,
                 onChange = onCopies,
-                modifier = Modifier.padding(start = 4.dp),
+            )
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.size(48.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.action_delete_file),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        DashedDivider()
+    }
+}
+
+@Composable
+private fun Thumbnail(file: PdfFileItem) {
+    val bitmap = rememberPdfThumbnail(file.uri)
+    val description = stringResource(R.string.file_thumbnail, file.name)
+    Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = Color.White,
+        shadowElevation = 1.dp,
+        modifier = Modifier
+            .size(width = 48.dp, height = 72.dp)
+            .semantics { contentDescription = description },
+    ) {
+        if (bitmap == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+        } else {
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }

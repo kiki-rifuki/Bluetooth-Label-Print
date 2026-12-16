@@ -21,6 +21,7 @@ fun NumberField(
     range: IntRange,
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Number,
 ) {
     var text by rememberSaveable { mutableStateOf(value.toString()) }
     val parsed = text.toIntOrNull()
@@ -39,7 +40,7 @@ fun NumberField(
         } else {
             { Text(stringResource(R.string.error_range, range.first, range.last)) }
         },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
         modifier = modifier.fillMaxWidth(),
     )

@@ -1,0 +1,81 @@
+package com.labelprint.app.pdf
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class RasterTest {
+
+    private val black = 0xFF000000.toInt()
+    private val white = 0xFFFFFFFF.toInt()
+
+    @Test
+    fun `cells split page row major`() {
+        val cells = Raster.cells(
+            pageWidth = 400,
+            pageHeight = 600,
+            cols = 2,
+            rows = 2,
+            marginPx = 20,
+            spacingPx = 0,
+        )
+
+        assertEquals(
+            listOf(
+                Box(20, 20, 200, 300),
+                Box(200, 20, 380, 300),
+                Box(20, 300, 200, 580),
+                Box(200, 300, 380, 580),
+            ),
+            cells,
+        )
+    }
+
+    @Test
+    fun `cells apply spacing`() {
+        val cells = Raster.cells(
+            pageWidth = 400,
+            pageHeight = 600,
+            cols = 2,
+            rows = 1,
+            marginPx = 20,
+            spacingPx = 20,
+        )
+
+        assertEquals(Box(20, 20, 190, 580), cells[0])
+        assertEquals(Box(210, 20, 380, 580), cells[1])
+    }
+
+    @Test
+    fun `pack black white and invert`() {
+        val pixels = intArrayOf(
+            black, black, white, white, black, black, white, white,
+            white, white, white, white, white, white, white, white,
+        )
+
+        assertArrayEquals(
+            byteArrayOf(0x33, 0xFF.toByte()),
+            Raster.pack(pixels, 8, 2, 128, false, false),
+        )
+        assertArrayEquals(
+            byteArrayOf(0xCC.toByte(), 0x00),
+            Raster.pack(pixels, 8, 2, 128, false, true),
+        )
+    }
+
+    @Test
+    fun `packed rows are padded to whole bytes`() {
+        val pixels = IntArray(9) { white }
+
+        assertArrayEquals(
+            byteArrayOf(0xFF.toByte(), 0x80.toByte()),
+            Raster.pack(pixels, 9, 1, 128, false, false),
+        )
+    }
+
+    @Test
+    fun `fit keeps aspect and fill covers`() {
+        assertEquals(Box(0, 0, 800, 1200), Raster.fit(400, 600, 800, 1200, false))
+        assertEquals(Box(-400, 0, 1200, 1200), Raster.fit(800, 600, 800, 1200, true))
+    }
+}

@@ -2,49 +2,76 @@
 <resources>
     <string name="app_name">Labelprint</string>
 
-    <string name="screen_label">Label</string>
+    <string name="screen_file">File</string>
     <string name="screen_settings">Pengaturan</string>
     <string name="screen_print">Cetak</string>
 
-    <string name="label_empty">Belum ada label. Tambah label dulu.</string>
-    <string name="label_text">Teks label</string>
-    <string name="label_copies">Jumlah salinan</string>
-    <string name="action_add_label">Tambah label</string>
+    <string name="file_empty">Belum ada PDF. Pilih PDF dulu.</string>
+    <string name="file_pages">Halaman: %1$d</string>
+    <string name="file_copies">Jumlah salinan</string>
+    <string name="action_pick_pdf">Pilih PDF</string>
     <string name="action_print">Cetak</string>
     <string name="action_print_again">Cetak lagi</string>
-    <string name="action_delete_label">Hapus label</string>
+    <string name="action_delete_file">Hapus file</string>
     <string name="action_close">Tutup</string>
 
+    <string name="settings_section_preview">Preview</string>
+    <string name="settings_preview">Preview label pertama</string>
+    <string name="settings_preview_empty">Pilih PDF dulu untuk melihat preview.</string>
+
+    <string name="settings_section_label">Label</string>
     <string name="settings_width">Lebar label (mm)</string>
     <string name="settings_height">Tinggi label (mm)</string>
     <string name="settings_gap">Gap (mm)</string>
-    <string name="settings_margin_x">Margin kiri (dot)</string>
-    <string name="settings_margin_y">Margin atas (dot)</string>
     <string name="settings_density">Density</string>
     <string name="settings_speed">Speed</string>
-    <string name="settings_cut_mode">Mode potong</string>
+    <string name="settings_cut_mode">Mode potong printer</string>
     <string name="settings_cut_per_label">Potong per label</string>
     <string name="settings_cut_per_batch">Potong per batch</string>
     <string name="settings_cut_off">Tanpa potong</string>
-    <string name="settings_printer">Printer</string>
-    <string name="error_range">Harus %1$d sampai %2$d</string>
 
+    <string name="settings_section_crop">Potong PDF</string>
+    <string name="settings_grid_cols">Kolom</string>
+    <string name="settings_grid_rows">Baris</string>
+    <string name="settings_margin_mm">Margin halaman (mm)</string>
+    <string name="settings_spacing_mm">Jarak antar sel (mm)</string>
+    <string name="settings_skip_empty">Lewati sel kosong</string>
+
+    <string name="settings_section_bitmap">Bitmap</string>
+    <string name="settings_bitmap_mode">Mode bitmap</string>
+    <string name="settings_mode_threshold">Threshold</string>
+    <string name="settings_mode_dither">Dither (Floyd-Steinberg)</string>
+    <string name="settings_threshold">Nilai threshold</string>
+    <string name="settings_invert">Invert</string>
+    <string name="settings_rotation">Rotasi</string>
+    <string name="settings_rotation_value">%1$d°</string>
+    <string name="settings_scale">Skala</string>
+    <string name="settings_scale_fit">Muat (fit)</string>
+    <string name="settings_scale_fill">Penuh (fill)</string>
+    <string name="settings_offset_x">Offset x (dot)</string>
+    <string name="settings_offset_y">Offset y (dot)</string>
+
+    <string name="settings_section_printer">Printer</string>
+    <string name="settings_printer">Printer</string>
     <string name="printer_none">Belum dipilih</string>
     <string name="printer_pick">Pilih printer</string>
     <string name="printer_empty">Tidak ada printer Bluetooth. Pair printer dulu di pengaturan Bluetooth HP.</string>
 
-    <string name="print_summary_labels">Jumlah label: %1$d</string>
-    <string name="print_summary_copies">Total salinan: %1$d</string>
+    <string name="print_summary_files">File: %1$d, halaman: %2$d</string>
+    <string name="print_summary_labels">Perkiraan label: %1$d</string>
     <string name="print_summary_size">Ukuran: %1$d x %2$d mm</string>
     <string name="print_summary_gap">Gap: %1$d mm</string>
     <string name="print_summary_density">Density: %1$d</string>
     <string name="print_summary_speed">Speed: %1$d</string>
     <string name="print_summary_cut">Mode potong: %1$s</string>
     <string name="print_summary_printer">Printer: %1$s</string>
-    <string name="print_sending">Mengirim ke printer…</string>
+    <string name="print_progress">Mencetak label %1$d dari %2$d</string>
     <string name="print_success">Selesai. %1$d label terkirim.</string>
     <string name="print_failed">Gagal: %1$s</string>
-    <string name="error_no_labels">Isi teks label dulu.</string>
+
+    <string name="error_range">Harus %1$d sampai %2$d</string>
+    <string name="error_no_files">Pilih PDF dulu.</string>
     <string name="error_no_printer">Pilih printer di layar Pengaturan.</string>
     <string name="error_bluetooth">Bluetooth tidak aktif atau izin Bluetooth ditolak.</string>
+    <string name="error_pdf">Ada PDF yang tidak bisa dibuka.</string>
 </resources>

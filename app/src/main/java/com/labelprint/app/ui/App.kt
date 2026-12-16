@@ -21,14 +21,14 @@ import com.labelprint.app.AppViewModel
 import com.labelprint.app.R
 
 private enum class Screen(val titleRes: Int) {
-    Label(R.string.screen_label),
+    File(R.string.screen_file),
     Settings(R.string.screen_settings),
     Print(R.string.screen_print),
 }
 
 @Composable
 fun App(model: AppViewModel) {
-    var screenName by rememberSaveable { mutableStateOf(Screen.Label.name) }
+    var screenName by rememberSaveable { mutableStateOf(Screen.File.name) }
     val screen = Screen.valueOf(screenName)
 
     Scaffold { padding ->
@@ -53,7 +53,7 @@ fun App(model: AppViewModel) {
                 }
             }
             when (screen) {
-                Screen.Label -> LabelScreen(
+                Screen.File -> FileScreen(
                     model = model,
                     onPrint = {
                         screenName = Screen.Print.name

@@ -19,13 +19,13 @@ import androidx.compose.ui.unit.dp
 import com.labelprint.app.AppViewModel
 import com.labelprint.app.PrintState
 import com.labelprint.app.R
-import com.labelprint.app.printer.Tspl
 
 @Composable
 fun PrintScreen(model: AppViewModel) {
     val settings = model.settings
-    val job = Tspl.printable(model.labels)
     val state = model.printState
+    val pages = model.files.sumOf { it.pageCount }
+    val estimate = pages * settings.cellCount
 
     Column(
         modifier = Modifier
@@ -34,8 +34,8 @@ fun PrintScreen(model: AppViewModel) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(R.string.print_summary_labels, job.size))
-        Text(stringResource(R.string.print_summary_copies, job.sumOf { it.copies }))
+        Text(stringResource(R.string.print_summary_files, model.files.size, pages))
+        Text(stringResource(R.string.print_summary_labels, estimate))
         Text(stringResource(R.string.print_summary_size, settings.labelWidthMm, settings.labelHeightMm))
         Text(stringResource(R.string.print_summary_gap, settings.gapMm))
         Text(stringResource(R.string.print_summary_density, settings.density))
@@ -50,12 +50,17 @@ fun PrintScreen(model: AppViewModel) {
 
         when (state) {
             PrintState.Idle -> Unit
-            PrintState.Sending -> {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                Text(stringResource(R.string.print_sending))
+            is PrintState.Running -> {
+                LinearProgressIndicator(
+                    progress = {
+                        if (state.total <= 0) 1f else state.done.toFloat() / state.total
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(stringResource(R.string.print_progress, state.done, state.total))
             }
 
-            is PrintState.Success -> Text(stringResource(R.string.print_success, state.copies))
+            is PrintState.Success -> Text(stringResource(R.string.print_success, state.labels))
             is PrintState.Failed -> Text(
                 text = stringResource(R.string.print_failed, state.message),
                 color = MaterialTheme.colorScheme.error,
@@ -64,7 +69,7 @@ fun PrintScreen(model: AppViewModel) {
 
         Button(
             onClick = model::print,
-            enabled = state !is PrintState.Sending,
+            enabled = state !is PrintState.Running,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),

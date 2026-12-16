@@ -12,6 +12,11 @@
     <string name="action_pick_pdf">Pilih PDF</string>
     <string name="action_print">Cetak</string>
     <string name="action_print_again">Cetak lagi</string>
+    <string name="action_copies_dec">Kurangi salinan</string>
+    <string name="action_copies_inc">Tambah salinan</string>
+    <string name="action_toggle_section">Tampilkan atau sembunyikan %1$s</string>
+    <string name="label_ready_suffix">label siap cetak</string>
+    <string name="printer_connected">Terhubung</string>
     <string name="action_delete_file">Hapus file</string>
     <string name="action_close">Tutup</string>
 

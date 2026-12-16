@@ -1,7 +1,9 @@
 package com.labelprint.app.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.labelprint.app.R
 
 @Composable
@@ -34,6 +37,7 @@ fun NumberField(
             input.toIntOrNull()?.takeIf { it in range }?.let(onValueChange)
         },
         label = { Text(label) },
+        textStyle = MaterialTheme.typography.bodyLarge,
         isError = !valid,
         supportingText = if (valid) {
             null
@@ -42,6 +46,9 @@ fun NumberField(
         },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
-        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
     )
 }

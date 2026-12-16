@@ -11,6 +11,13 @@
     <string name="file_pick_pdf">Pilih PDF resi</string>
     <string name="action_add_pdf">Tambah PDF</string>
     <string name="action_print">Cetak</string>
+    <string name="action_settings">Setelan</string>
+    <string name="action_menu_open">Buka menu</string>
+    <string name="action_menu_close">Tutup menu</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="file_deleted">File dihapus</string>
+    <string name="printing_progress">Mencetak %1$d dari %2$d</string>
+    <string name="label_total">%1$d label</string>
     <string name="action_print_again">Cetak lagi</string>
     <string name="action_copies_dec">Kurangi salinan</string>
     <string name="action_copies_inc">Tambah salinan</string>
@@ -18,7 +25,7 @@
     <string name="label_ready_suffix">label siap cetak</string>
     <string name="label_unit">label</string>
     <string name="file_pages_short">%1$d hlm</string>
-    <string name="file_empty">Belum ada PDF</string>
+    <string name="file_empty">Belum ada PDF. Tekan + untuk menambah.</string>
     <string name="file_thumbnail">Pratinjau %1$s</string>
     <string name="printer_connected">Terhubung</string>
     <string name="action_delete_file">Hapus file</string>
@@ -32,7 +39,7 @@
     <string name="size_summary">%1$d x %2$d mm</string>
     <string name="grid_summary">%1$d x %2$d</string>
     <string name="action_choose_printer">Pilih printer</string>
-    <string name="settings_preview_empty">Pilih PDF dulu untuk melihat preview.</string>
+    <string name="settings_preview_empty">Tambah PDF untuk melihat preview.</string>
 
     <string name="settings_section_label">Label</string>
     <string name="settings_width">Lebar label (mm)</string>

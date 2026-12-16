@@ -1,199 +1,409 @@
 package com.labelprint.app.ui
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.AppViewModel
+import com.labelprint.app.PrintState
 import com.labelprint.app.R
+import com.labelprint.app.data.PdfFileItem
+import com.labelprint.app.data.PrinterSettings
+import kotlinx.coroutines.launch
 
-private enum class Screen(val titleRes: Int) {
-    File(R.string.screen_file),
-    Settings(R.string.screen_settings),
-}
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(model: AppViewModel) {
-    var screenName by rememberSaveable { mutableStateOf(Screen.File.name) }
-    var expandedSection by rememberSaveable { mutableStateOf(SettingsSection.Label.name) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    val picker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris -> model.addFiles(uris) }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var pickingPrinter by rememberSaveable { mutableStateOf(false) }
-    var pendingPrint by rememberSaveable { mutableStateOf(false) }
-    var overlayVisible by rememberSaveable { mutableStateOf(false) }
-    val screen = Screen.valueOf(screenName)
-    val motion = rememberMotionEnabled()
-    val shift = with(LocalDensity.current) { 24.dp.roundToPx() }
-    val duration = if (motion) 250 else 0
-    val requestPrint = {
-        if (model.settings.printerAddress.isBlank()) {
-            model.refreshPrinters()
-            pendingPrint = true
-            pickingPrinter = true
-        } else {
-            overlayVisible = true
-            model.print()
+    val settings = model.settings
+    val labels = model.files.sumOf { it.pageCount } * settings.cellCount
+    val printerSelected = settings.printerAddress.isNotBlank()
+    val running = model.printState as? PrintState.Running
+
+    LaunchedEffect(model.printState) {
+        when (val state = model.printState) {
+            is PrintState.Failed -> snackbar.showSnackbar(state.message)
+            is PrintState.Success -> snackbar.showSnackbar(
+                context.getString(R.string.print_success, state.labels)
+            )
+
+            else -> Unit
+        }
+    }
+    LaunchedEffect(model.fileError) {
+        model.fileError?.let { snackbar.showSnackbar(it) }
+    }
+
+    val deleteFile: (Int, PdfFileItem) -> Unit = { index, file ->
+        model.removeFile(file.id)
+        scope.launch {
+            val result = snackbar.showSnackbar(
+                message = context.getString(R.string.file_deleted),
+                actionLabel = context.getString(R.string.action_undo),
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                model.files.add(index.coerceIn(0, model.files.size), file)
+                model.updatePreview()
+            }
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.systemBars),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                PrinterChip(
-                    printerName = model.settings.printerName.takeIf { it.isNotBlank() },
-                    onClick = {
-                        model.refreshPrinters()
-                        pickingPrinter = true
-                    },
-                )
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            ) {
-                Screen.entries.forEach { item ->
-                    val selected = item == screen
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .selectable(
-                                selected = selected,
-                                role = Role.Tab,
-                                onClick = { screenName = item.name },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(item.titleRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                actions = {
+                    AssistChip(
+                        onClick = { settingsOpen = true },
+                        label = {
+                            Text(
+                                text = settings.printerName.ifBlank {
+                                    stringResource(R.string.printer_none)
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        leadingIcon = {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (printerSelected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.error
+                                        }
+                                    ),
+                            )
+                        },
+                        colors = AssistChipDefaults.assistChipColors(
+                            labelColor = if (printerSelected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                            leadingIconContentColor = if (printerSelected) {
                                 MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                MaterialTheme.colorScheme.error
                             },
+                        ),
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .widthIn(max = 220.dp),
+                    )
+                },
+            )
+        },
+        bottomBar = {
+            Column {
+                if (running != null) {
+                    LinearProgressIndicator(
+                        progress = {
+                            if (running.total <= 0) 0f else running.done.toFloat() / running.total
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.printing_progress,
+                            running.done,
+                            running.total,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+                BottomAppBar {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_total, labels),
+                            style = MaterialTheme.typography.titleMedium,
                         )
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .height(2.dp)
-                                .background(
-                                    if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
-                                ),
-                        )
+                        Button(
+                            onClick = model::print,
+                            enabled = printerSelected && labels > 0 && running == null,
+                        ) {
+                            Text(stringResource(R.string.action_print))
+                        }
                     }
                 }
             }
-            DashedDivider()
-            AnimatedContent(
-                targetState = screen,
-                transitionSpec = {
-                    val forward = targetState.ordinal > initialState.ordinal
-                    val enter = fadeIn(tween(duration)) +
-                        slideInHorizontally(tween(duration)) { if (forward) shift else -shift }
-                    val exit = fadeOut(tween(duration)) +
-                        slideOutHorizontally(tween(duration)) { if (forward) -shift else shift }
-                    enter togetherWith exit
-                },
-                label = "screen",
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-            ) { current ->
-                when (current) {
-                    Screen.File -> FileScreen(
-                        model = model,
-                        onPrint = requestPrint,
+        },
+        floatingActionButton = {
+            Box {
+                FloatingActionButton(onClick = { menuOpen = !menuOpen }) {
+                    Icon(
+                        imageVector = if (menuOpen) Icons.Default.Close else Icons.Default.Add,
+                        contentDescription = stringResource(
+                            if (menuOpen) R.string.action_menu_close else R.string.action_menu_open
+                        ),
                     )
-
-                    Screen.Settings -> SettingsScreen(
-                        model = model,
-                        expanded = SettingsSection.entries.firstOrNull { it.name == expandedSection },
-                        onExpand = { expandedSection = it?.name.orEmpty() },
-                        onPickPrinter = {
-                            pendingPrint = false
-                            model.refreshPrinters()
-                            pickingPrinter = true
+                }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_add_pdf)) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_description),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuOpen = false
+                            picker.launch(arrayOf("application/pdf"))
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_settings)) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_tune),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuOpen = false
+                            settingsOpen = true
                         },
                     )
                 }
             }
-        }
-        if (pickingPrinter) {
-            PrinterPickerDialog(
-                printers = model.pairedPrinters,
-                selectedAddress = model.settings.printerAddress,
-                onSelect = { option ->
-                    model.updateSettings(
-                        model.settings.copy(
-                            printerName = option.name,
-                            printerAddress = option.address,
-                        )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        if (model.files.isEmpty()) {
+            EmptyState(modifier = Modifier.padding(padding))
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                itemsIndexed(model.files, key = { _, file -> file.id }) { index, file ->
+                    FileCard(
+                        file = file,
+                        onCopies = { model.updateCopies(file.id, it) },
+                        onDelete = { deleteFile(index, file) },
                     )
-                    pickingPrinter = false
-                    if (pendingPrint) {
-                        pendingPrint = false
-                        overlayVisible = true
-                        model.print()
-                    }
-                },
-                onDismiss = {
-                    pickingPrinter = false
-                    pendingPrint = false
-                },
-            )
+                }
+            }
         }
-        if (overlayVisible) {
-            PrintOverlay(
-                model = model,
-                onClose = { overlayVisible = false },
+    }
+
+    if (settingsOpen) {
+        SettingsSheet(
+            model = model,
+            onDismiss = { settingsOpen = false },
+            onPickPrinter = {
+                model.refreshPrinters()
+                pickingPrinter = true
+            },
+        )
+    }
+    if (pickingPrinter) {
+        PrinterPickerDialog(
+            printers = model.pairedPrinters,
+            selectedAddress = settings.printerAddress,
+            onSelect = { option ->
+                model.updateSettings(
+                    settings.copy(
+                        printerName = option.name,
+                        printerAddress = option.address,
+                    )
+                )
+                pickingPrinter = false
+            },
+            onDismiss = { pickingPrinter = false },
+        )
+    }
+}
+
+@Composable
+private fun EmptyState(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_description),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp),
+        )
+        Text(
+            text = stringResource(R.string.file_empty),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun FileCard(
+    file: PdfFileItem,
+    onCopies: (Int) -> Unit,
+    onDelete: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Row(modifier = Modifier.padding(12.dp)) {
+            Thumbnail(file = file)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Text(
+                        text = file.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.action_delete_file),
+                        )
+                    }
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(R.string.file_pages_short, file.pageCount),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Stepper(
+                        value = file.copies,
+                        range = PrinterSettings.COPIES_RANGE,
+                        onChange = onCopies,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Thumbnail(file: PdfFileItem) {
+    val bitmap = rememberPdfThumbnail(file.uri)
+    val description = stringResource(R.string.file_thumbnail, file.name)
+    Card(
+        modifier = Modifier
+            .size(width = 48.dp, height = 72.dp)
+            .semantics { contentDescription = description },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        if (bitmap == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+        } else {
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }

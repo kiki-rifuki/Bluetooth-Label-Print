@@ -110,6 +110,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         pairedPrinters = BluetoothPrinter.pairedPrinters(getApplication<Application>())
     }
 
+    fun consumeMessage() {
+        printState = PrintState.Idle
+        fileError = null
+    }
+
     fun updatePreview() {
         previewJob?.cancel()
         val file = files.firstOrNull()

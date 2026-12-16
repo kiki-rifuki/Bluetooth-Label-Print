@@ -89,12 +89,12 @@ fun App(model: AppViewModel) {
         when (val state = model.printState) {
             is PrintState.Failed -> {
                 snackbar.showSnackbar(state.message)
-                model.printState = PrintState.Idle
+                model.consumeMessage()
             }
 
             is PrintState.Success -> {
                 snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
-                model.printState = PrintState.Idle
+                model.consumeMessage()
             }
 
             else -> Unit
@@ -103,7 +103,7 @@ fun App(model: AppViewModel) {
     LaunchedEffect(model.fileError) {
         model.fileError?.let {
             snackbar.showSnackbar(it)
-            model.fileError = null
+            model.consumeMessage()
         }
     }
 

@@ -86,4 +86,12 @@ class RasterTest {
         assertEquals(Box(0, 0, 800, 1200), Raster.fit(400, 600, 800, 1200, false))
         assertEquals(Box(-400, 0, 1200, 1200), Raster.fit(800, 600, 800, 1200, true))
     }
+
+    @Test
+    fun `blank follows the threshold setting`() {
+        val pixels = IntArray(8) { 0xFF969696.toInt() }
+
+        assertEquals(true, Raster.blank(pixels, 128))
+        assertEquals(false, Raster.blank(pixels, 200))
+    }
 }

@@ -93,3 +93,6 @@ data class PrinterSettings(
         val DEFAULTS = PrinterSettings()
     }
 }
+
+fun labelCount(files: List<PdfFileItem>, settings: PrinterSettings): Int =
+    files.sumOf { it.pageCount * it.copies } * settings.cellCount

@@ -75,10 +75,11 @@ object Raster {
         )
     }
 
-    fun blank(pixels: IntArray): Boolean {
+    fun blank(pixels: IntArray, threshold: Int): Boolean {
+        val level = threshold.coerceIn(0, 255)
         var dark = 0
         for (pixel in pixels) {
-            if (luminance(pixel) < 128) dark++
+            if (luminance(pixel) < level) dark++
         }
         return dark * 1000 <= pixels.size
     }

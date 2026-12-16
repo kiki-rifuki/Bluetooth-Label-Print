@@ -1,5 +1,8 @@
 package com.labelprint.app.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -41,6 +44,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +70,7 @@ import com.labelprint.app.PrintState
 import com.labelprint.app.R
 import com.labelprint.app.data.PdfFileItem
 import com.labelprint.app.data.PrinterSettings
+import com.labelprint.app.data.labelCount
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,11 +82,21 @@ fun App(model: AppViewModel) {
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris -> model.addFiles(uris) }
+    val requestBluetooth = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+    fun ensureBluetooth(): Boolean {
+        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted) requestBluetooth.launch(Manifest.permission.BLUETOOTH_CONNECT)
+        return granted
+    }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var pickingPrinter by rememberSaveable { mutableStateOf(false) }
     val settings = model.settings
-    val labels = model.files.sumOf { it.pageCount } * settings.cellCount
+    val labels = labelCount(model.files, settings)
     val printerSelected = settings.printerAddress.isNotBlank()
     val running = model.printState as? PrintState.Running
 
@@ -89,12 +104,12 @@ fun App(model: AppViewModel) {
         when (val state = model.printState) {
             is PrintState.Failed -> {
                 snackbar.showSnackbar(state.message)
-                model.consumeMessage()
+                model.consumePrintMessage()
             }
 
             is PrintState.Success -> {
                 snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
-                model.consumeMessage()
+                model.consumePrintMessage()
             }
 
             else -> Unit
@@ -103,7 +118,7 @@ fun App(model: AppViewModel) {
     LaunchedEffect(model.fileError) {
         model.fileError?.let {
             snackbar.showSnackbar(it)
-            model.consumeMessage()
+            model.consumeFileError()
         }
     }
 
@@ -198,6 +213,12 @@ fun App(model: AppViewModel) {
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                     )
+                    TextButton(
+                        onClick = model::cancelPrint,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    ) {
+                        Text(stringResource(R.string.action_stop))
+                    }
                 }
                 BottomAppBar {
                     Row(

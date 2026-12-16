@@ -15,6 +15,7 @@ import com.labelprint.app.data.PdfFileItem
 import com.labelprint.app.data.PrinterOption
 import com.labelprint.app.data.PrinterSettings
 import com.labelprint.app.data.SettingsStore
+import com.labelprint.app.data.labelCount
 import com.labelprint.app.pdf.Box
 import com.labelprint.app.pdf.PdfLabels
 import com.labelprint.app.pdf.Raster
@@ -110,8 +111,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         pairedPrinters = BluetoothPrinter.pairedPrinters(getApplication<Application>())
     }
 
-    fun consumeMessage() {
+    fun consumePrintMessage() {
         printState = PrintState.Idle
+    }
+
+    fun consumeFileError() {
         fileError = null
     }
 
@@ -145,6 +149,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun print() {
+        if (printState is PrintState.Running) return
         if (files.isEmpty()) {
             printState = PrintState.Failed(getString(R.string.error_no_files))
             return
@@ -156,7 +161,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
         val current = settings
         val batch = files.toList()
-        val planned = batch.sumOf { it.pageCount } * current.cellCount
+        val planned = labelCount(batch, current)
         printState = PrintState.Running(0, planned)
         val log = StringBuilder()
         log.append("printer: ").append(current.printerName)
@@ -187,7 +192,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                         for (cell in pageCells(page, current)) {
                                             val pixels = PdfLabels.labelPixels(page, cell, current)
                                             if (current.skipEmpty && Raster.blank(pixels)) {
-                                                total--
+                                                total -= file.copies
                                                 printState = PrintState.Running(printed, total)
                                                 continue
                                             }
@@ -203,7 +208,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                                 stream,
                                                 Tspl.label(width, height, data, file.copies),
                                             )
-                                            printed++
+                                            printed += file.copies
                                             printState = PrintState.Running(printed, total)
                                         }
                                     } finally {
@@ -228,8 +233,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun pageCells(page: Bitmap, value: PrinterSettings): List<Box> =
-        Raster.cells(
+    private fun pageCells(page: Bitmap, value: PrinterSettings): List<Box> {
+        val left = value.cropLeftMm * PrinterSettings.DOTS_PER_MM
+        val top = value.cropTopMm * PrinterSettings.DOTS_PER_MM
+        val right = value.cropRightMm * PrinterSettings.DOTS_PER_MM
+        val bottom = value.cropBottomMm * PrinterSettings.DOTS_PER_MM
+        return Raster.cells(
             pageWidth = page.width,
             pageHeight = page.height,
             cols = value.gridCols,
@@ -237,14 +246,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             marginPx = value.cropMarginMm * PrinterSettings.DOTS_PER_MM,
             spacingPx = value.cropSpacingMm * PrinterSettings.DOTS_PER_MM,
         ).map { cell ->
-            Raster.inset(
-                box = cell,
-                left = value.cropLeftMm * PrinterSettings.DOTS_PER_MM,
-                top = value.cropTopMm * PrinterSettings.DOTS_PER_MM,
-                right = value.cropRightMm * PrinterSettings.DOTS_PER_MM,
-                bottom = value.cropBottomMm * PrinterSettings.DOTS_PER_MM,
-            )
+            if (cell.width - left - right < 1 || cell.height - top - bottom < 1) {
+                throw IllegalArgumentException(getString(R.string.error_crop_too_big))
+            }
+            Raster.inset(cell, left, top, right, bottom)
         }
+    }
 
     private fun displayName(uri: Uri): String {
         val resolver = getApplication<Application>().contentResolver

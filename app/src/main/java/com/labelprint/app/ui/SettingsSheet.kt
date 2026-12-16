@@ -293,8 +293,10 @@ fun SettingsSheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = settings.printerName.ifBlank {
+                        text = if (settings.printerName.isBlank()) {
                             stringResource(R.string.printer_none)
+                        } else {
+                            settings.printerName
                         },
                     )
                     if (selected) {

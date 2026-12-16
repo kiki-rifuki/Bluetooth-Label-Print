@@ -87,16 +87,24 @@ fun App(model: AppViewModel) {
 
     LaunchedEffect(model.printState) {
         when (val state = model.printState) {
-            is PrintState.Failed -> snackbar.showSnackbar(state.message)
-            is PrintState.Success -> snackbar.showSnackbar(
-                context.getString(R.string.print_success, state.labels)
-            )
+            is PrintState.Failed -> {
+                snackbar.showSnackbar(state.message)
+                model.printState = PrintState.Idle
+            }
+
+            is PrintState.Success -> {
+                snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
+                model.printState = PrintState.Idle
+            }
 
             else -> Unit
         }
     }
     LaunchedEffect(model.fileError) {
-        model.fileError?.let { snackbar.showSnackbar(it) }
+        model.fileError?.let {
+            snackbar.showSnackbar(it)
+            model.fileError = null
+        }
     }
 
     val deleteFile: (Int, PdfFileItem) -> Unit = { index, file ->
@@ -128,8 +136,10 @@ fun App(model: AppViewModel) {
                         onClick = { settingsOpen = true },
                         label = {
                             Text(
-                                text = settings.printerName.ifBlank {
+                                text = if (settings.printerName.isBlank()) {
                                     stringResource(R.string.printer_none)
+                                } else {
+                                    settings.printerName
                                 },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

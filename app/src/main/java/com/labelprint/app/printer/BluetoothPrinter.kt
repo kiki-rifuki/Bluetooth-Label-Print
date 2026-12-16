@@ -1,9 +1,12 @@
 package com.labelprint.app.printer
 
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothSocket
 import android.content.Context
 import com.labelprint.app.data.PrinterOption
+import java.io.IOException
 import java.io.OutputStream
 import java.util.UUID
 
@@ -27,15 +30,10 @@ object BluetoothPrinter {
         if (!adapter.isEnabled) throw IllegalStateException("Bluetooth mati")
         val device = adapter.getRemoteDevice(address)
         // shortcut: discovery tidak dibatalkan, tambah BLUETOOTH_SCAN kalau koneksi lambat saat app lain sedang scan
-        val socket = device.createRfcommSocketToServiceRecord(SPP_UUID)
-        try {
-            socket.connect()
-            socket.outputStream.use { stream ->
-                write(stream)
-                stream.flush()
-            }
-        } finally {
-            runCatching { socket.close() }
+        connect(device).use { socket ->
+            val stream = socket.outputStream
+            write(stream)
+            stream.flush()
         }
     }
 
@@ -46,6 +44,34 @@ object BluetoothPrinter {
             stream.write(bytes, offset, length)
             offset += length
         }
+    }
+
+    private fun connect(device: BluetoothDevice): BluetoothSocket {
+        var last: Throwable? = null
+        for (insecure in listOf(true, false)) {
+            var socket: BluetoothSocket? = null
+            try {
+                socket = if (insecure) {
+                    device.createInsecureRfcommSocketToServiceRecord(SPP_UUID)
+                } else {
+                    device.createRfcommSocketToServiceRecord(SPP_UUID)
+                }
+                socket.connect()
+                return socket
+            } catch (e: IOException) {
+                last = e
+            } finally {
+                if (socket?.isConnected != true) runCatching { socket?.close() }
+            }
+        }
+        throw IOException(failure(device, last))
+    }
+
+    private fun failure(device: BluetoothDevice, last: Throwable?): String = buildString {
+        append(last?.message ?: "koneksi gagal")
+        append(" | tipe=").append(device.type)
+        append(" bond=").append(device.bondState)
+        append(" spp=").append(device.uuids?.any { it.uuid == SPP_UUID } ?: "tidak diketahui")
     }
 
     private fun adapter(context: Context): BluetoothAdapter? =

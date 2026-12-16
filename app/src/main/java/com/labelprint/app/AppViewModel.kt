@@ -82,7 +82,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             printState = result.fold(
                 onSuccess = { PrintState.Success(job.sumOf { it.copies }) },
-                onFailure = { PrintState.Failed(it.message ?: getString(R.string.error_bluetooth)) },
+                onFailure = { error ->
+                    PrintState.Failed(
+                        if (error is SecurityException) {
+                            getString(R.string.error_bluetooth)
+                        } else {
+                            error.message ?: getString(R.string.error_bluetooth)
+                        }
+                    )
+                },
             )
         }
     }

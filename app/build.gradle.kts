@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val releaseKeystore = System.getenv("RELEASE_KEYSTORE")
+    ?.let { file(it) }
+    ?.takeIf { it.isFile && it.length() > 0 }
+
 android {
     namespace = "com.labelprint.app"
     compileSdk = 36
@@ -16,11 +20,23 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storeType = "PKCS12"
+                storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias = "labelprint"
+                keyPassword = System.getenv("RELEASE_STORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // shortcut: release pakai debug key, buat keystore CI sebelum APK dibagikan
-            signingConfig = signingConfigs.getByName("debug")
+            // shortcut: fallback ke debug key kalau secret CI tidak ada (PR dari fork), isi KEYSTORE_BASE64 dan KEYSTORE_PASSWORD untuk rilis asli
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

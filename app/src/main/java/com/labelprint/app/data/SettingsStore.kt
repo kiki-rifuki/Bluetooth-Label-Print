@@ -20,6 +20,10 @@ class SettingsStore(context: Context) {
             gridRows = prefs.getInt("gridRows", defaults.gridRows),
             cropMarginMm = prefs.getInt("cropMarginMm", defaults.cropMarginMm),
             cropSpacingMm = prefs.getInt("cropSpacingMm", defaults.cropSpacingMm),
+            cropTopMm = prefs.getInt("cropTopMm", defaults.cropTopMm),
+            cropBottomMm = prefs.getInt("cropBottomMm", defaults.cropBottomMm),
+            cropLeftMm = prefs.getInt("cropLeftMm", defaults.cropLeftMm),
+            cropRightMm = prefs.getInt("cropRightMm", defaults.cropRightMm),
             skipEmpty = prefs.getBoolean("skipEmpty", defaults.skipEmpty),
             bitmapMode = runCatching {
                 BitmapMode.valueOf(prefs.getString("bitmapMode", defaults.bitmapMode.name).orEmpty())
@@ -48,6 +52,10 @@ class SettingsStore(context: Context) {
             .putInt("gridRows", settings.gridRows)
             .putInt("cropMarginMm", settings.cropMarginMm)
             .putInt("cropSpacingMm", settings.cropSpacingMm)
+            .putInt("cropTopMm", settings.cropTopMm)
+            .putInt("cropBottomMm", settings.cropBottomMm)
+            .putInt("cropLeftMm", settings.cropLeftMm)
+            .putInt("cropRightMm", settings.cropRightMm)
             .putBoolean("skipEmpty", settings.skipEmpty)
             .putString("bitmapMode", settings.bitmapMode.name)
             .putInt("threshold", settings.threshold)

@@ -74,6 +74,14 @@ class RasterTest {
     }
 
     @Test
+    fun `inset trims each side and keeps one pixel`() {
+        val cell = Box(20, 20, 220, 320)
+
+        assertEquals(Box(36, 44, 196, 292), Raster.inset(cell, left = 16, top = 24, right = 24, bottom = 28))
+        assertEquals(Box(219, 20, 220, 320), Raster.inset(cell, left = 1000, top = 0, right = 0, bottom = 0))
+    }
+
+    @Test
     fun `fit keeps aspect and fill covers`() {
         assertEquals(Box(0, 0, 800, 1200), Raster.fit(400, 600, 800, 1200, false))
         assertEquals(Box(-400, 0, 1200, 1200), Raster.fit(800, 600, 800, 1200, true))

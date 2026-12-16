@@ -223,14 +223,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun pageCells(page: Bitmap, value: PrinterSettings): List<Box> = Raster.cells(
-        pageWidth = page.width,
-        pageHeight = page.height,
-        cols = value.gridCols,
-        rows = value.gridRows,
-        marginPx = value.cropMarginMm * PrinterSettings.DOTS_PER_MM,
-        spacingPx = value.cropSpacingMm * PrinterSettings.DOTS_PER_MM,
-    )
+    private fun pageCells(page: Bitmap, value: PrinterSettings): List<Box> =
+        Raster.cells(
+            pageWidth = page.width,
+            pageHeight = page.height,
+            cols = value.gridCols,
+            rows = value.gridRows,
+            marginPx = value.cropMarginMm * PrinterSettings.DOTS_PER_MM,
+            spacingPx = value.cropSpacingMm * PrinterSettings.DOTS_PER_MM,
+        ).map { cell ->
+            Raster.inset(
+                box = cell,
+                left = value.cropLeftMm * PrinterSettings.DOTS_PER_MM,
+                top = value.cropTopMm * PrinterSettings.DOTS_PER_MM,
+                right = value.cropRightMm * PrinterSettings.DOTS_PER_MM,
+                bottom = value.cropBottomMm * PrinterSettings.DOTS_PER_MM,
+            )
+        }
 
     private fun displayName(uri: Uri): String {
         val resolver = getApplication<Application>().contentResolver

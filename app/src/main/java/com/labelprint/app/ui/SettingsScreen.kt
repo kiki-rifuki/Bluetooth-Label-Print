@@ -123,6 +123,30 @@ fun SettingsScreen(model: AppViewModel) {
             range = PrinterSettings.CROP_RANGE,
             onValueChange = { model.updateSettings(settings.copy(cropSpacingMm = it)) },
         )
+        NumberField(
+            label = stringResource(R.string.settings_crop_top),
+            value = settings.cropTopMm,
+            range = PrinterSettings.CROP_RANGE,
+            onValueChange = { model.updateSettings(settings.copy(cropTopMm = it)) },
+        )
+        NumberField(
+            label = stringResource(R.string.settings_crop_bottom),
+            value = settings.cropBottomMm,
+            range = PrinterSettings.CROP_RANGE,
+            onValueChange = { model.updateSettings(settings.copy(cropBottomMm = it)) },
+        )
+        NumberField(
+            label = stringResource(R.string.settings_crop_left),
+            value = settings.cropLeftMm,
+            range = PrinterSettings.CROP_RANGE,
+            onValueChange = { model.updateSettings(settings.copy(cropLeftMm = it)) },
+        )
+        NumberField(
+            label = stringResource(R.string.settings_crop_right),
+            value = settings.cropRightMm,
+            range = PrinterSettings.CROP_RANGE,
+            onValueChange = { model.updateSettings(settings.copy(cropRightMm = it)) },
+        )
         SwitchRow(
             label = stringResource(R.string.settings_skip_empty),
             checked = settings.skipEmpty,

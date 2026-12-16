@@ -48,6 +48,7 @@ Potong PDF (crop):
 - Kolom dan baris grid (default 1 x 1, artinya tidak dipotong).
 - Margin halaman mm dan jarak antar sel mm.
 - Lewati sel kosong (default aktif). Sel kosong = hampir semua pixel putih.
+- Crop sisi per sel dalam mm: atas, bawah, kiri, kanan (default 0 semua). Dibuang dari tiap sel setelah grid dipotong, sebelum rotasi dan fit. Tolak nilai negatif atau yang bikin sel habis.
 
 Bitmap:
 - Mode: threshold atau dither (Floyd-Steinberg).

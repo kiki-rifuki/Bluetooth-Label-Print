@@ -62,6 +62,19 @@ object Raster {
         return Box(left, top, left + width, top + height)
     }
 
+    fun inset(box: Box, left: Int, top: Int, right: Int, bottom: Int): Box {
+        val trimLeft = left.coerceIn(0, (box.width - 1).coerceAtLeast(0))
+        val trimRight = right.coerceIn(0, (box.width - 1 - trimLeft).coerceAtLeast(0))
+        val trimTop = top.coerceIn(0, (box.height - 1).coerceAtLeast(0))
+        val trimBottom = bottom.coerceIn(0, (box.height - 1 - trimTop).coerceAtLeast(0))
+        return Box(
+            left = box.left + trimLeft,
+            top = box.top + trimTop,
+            right = box.right - trimRight,
+            bottom = box.bottom - trimBottom,
+        )
+    }
+
     fun blank(pixels: IntArray): Boolean {
         var dark = 0
         for (pixel in pixels) {

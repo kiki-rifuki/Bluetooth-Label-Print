@@ -1,86 +1,106 @@
 # DESIGN.md
 
 ## Arah
-Labelprint itu alat kerja cepat buat orang yang nyetak puluhan resi. Rasanya harus tegas, padat, dan gesit: preview selalu kelihatan, aksi utama selalu satu jempol, status printer jelas. Gaya: Material 3 dengan sentuhan expressive (sudut besar, angka besar, gerak pegas). Gelap itu gaya utama, tapi terang juga harus bagus.
+Labelprint itu alat cetak, bukan app lifestyle. Tampilannya kayak panel kontrol printer label: datar, rapat, tegas, informatif. Isi utamanya adalah resi itu sendiri, jadi resi harus kelihatan di tiap layar. Jangan ada elemen yang cuma dekorasi.
 
 ## Batas (jangan dilanggar)
 - Cuma ubah tampilan di ui/ dan tema. Jangan ubah logika, pipeline PDF, perintah TSPL, nama key SharedPreferences, atau test.
-- Jangan tambah dependency, file font, gambar, atau library ikon extended. Ikon cuma dari material-icons-core (Add, Settings, PlayArrow, Delete, Check, CheckCircle, Warning, Refresh, Close, Info, ArrowDropDown, KeyboardArrowDown/Up). Selebihnya gambar pakai Canvas atau teks.
+- Jangan tambah dependency, file font, gambar, atau library ikon extended. Ikon kalau perlu cuma dari material-icons-core (Delete, Add, Close, Check, CheckCircle, Warning, Refresh, ArrowDropDown, KeyboardArrowDown, KeyboardArrowUp). Selebihnya teks atau gambar pakai Canvas.
 - Jangan ubah icon launcher atau nama aplikasi.
 - Semua string tetap di strings.xml, bahasa Indonesia, singkat.
 
-## Warna (matikan dynamic color, pakai palet merek)
-Gelap:
-- background #0E0F11, surface #16181B, kartu #1E2125, garis #2C3036
-- teks #ECEEF1, teks redup #9AA0A8
-- primary #FF9F1C, onPrimary #1A1100, primaryContainer #3A2A08, onPrimaryContainer #FFD9A0
+## Aturan anti-generik
+- Tidak ada tumpukan kartu abu-abu radius besar. Pakai permukaan datar: latar polos, garis 1dp, tanpa isi kartu.
+- Radius cuma dua: 12dp (panel, input) dan pill penuh (tombol utama dan chip). Tidak ada 28dp.
+- Tidak ada warna ungu atau tonal bawaan Material. Tombol sekunder pakai garis, bukan isi warna.
+- Dynamic color mati. Pakai palet di bawah.
+- Satu aksi utama per layar, itu yang oranye.
+- Pemisah antar grup pakai garis putus-putus (perforasi) digambar Canvas, bukan kartu.
+
+## Warna
+Gelap (utama):
+- latar #0B0B0C, garis #26262A
+- teks #F2F2F0, redup #8E8E93
+- aksen #FF9F1C, teks di atas aksen #1A1100
 - sukses #3DDC84, error #FF5C5C
 
 Terang:
-- background #F7F5F0, surface #FFFFFF, kartu #F0EDE6, garis #D9D4C7
-- teks #16140F, teks redup #6B665A
-- primary #C96A00, onPrimary #FFFFFF, primaryContainer #FFE2BF, onPrimaryContainer #3A1F00
+- latar #F4F2EC, garis #D8D4C8
+- teks #111111, redup #6B665A
+- aksen #C96A00, teks di atas aksen #FFFFFF
 - sukses #1E8E4E, error #C62828
 
-Aturan: satu warna aksen aja (primary). Sukses dan error cuma buat status. Kontras teks minimal 4.5:1.
+Aksen cuma buat aksi utama dan status aktif. Sukses dan error cuma buat status. Kontras teks minimal 4.5:1.
 
-## Bentuk dan jarak
-- Radius: kartu 28dp, preview 20dp, input 16dp, chip 12dp, tombol utama pill penuh.
-- Jarak pakai kelipatan 4dp. Padding layar 20dp. Antar kartu 12dp. Antar grup 24dp.
-- Tombol utama tinggi 56dp. Semua target sentuh minimal 48dp.
-
-## Tipografi (font sistem)
-- Judul layar 28sp bold.
-- Label seksi 12sp, huruf besar, letter spacing 1.2sp, warna teks redup.
-- Isi 15sp. Keterangan 12sp redup.
-- Angka besar (jumlah label, progress) 44sp black, tabular kalau bisa.
+## Bentuk, jarak, tipografi
+- Padding layar 16dp, antar item 8dp, dalam panel 12dp. Jarak kelipatan 4dp.
+- Tombol utama tinggi 52dp, pill. Semua target sentuh minimal 48dp (ukuran visual boleh lebih kecil, area sentuh tetap 48dp).
+- Kertas dan preview: putih murni, radius 4dp, bayangan tipis.
+- Font sistem untuk teks biasa: judul layar 24sp bold, isi 14sp.
+- Angka dan data teknis (mm, density, speed, jumlah label, "3 / 12", nama file) pakai FontFamily.Monospace.
+- Label seksi 11sp monospace huruf besar, warna redup, letter spacing 1sp.
+- Angka besar (jumlah label, progres) 40sp monospace bold.
 
 ## Navigasi
-- Ganti tab atas dengan NavigationBar di bawah: File (Add), Atur (Settings), Cetak (PlayArrow). Tetap pakai state biasa, tanpa library navigasi.
-- Ganti layar pakai AnimatedContent: fade plus geser horizontal 24dp, 250ms.
+- Dua tab: File dan Atur, sebagai segmented teks di atas (tanpa ikon). Tidak ada NavigationBar bawah dan tidak ada tab Cetak.
+- Header: judul Labelprint di kiri, chip printer di kanan (titik status plus nama, atau titik abu plus "Belum dipilih"). Tap chip membuka pilih printer.
+- Pindah tab pakai AnimatedContent: fade plus geser horizontal 24dp, 250ms. Tetap state biasa, tanpa library navigasi.
 - Edge-to-edge, hormati insets status dan navigasi.
 
 ## Layar File
-- Header: judul Labelprint, di kanannya chip status printer (titik hijau plus nama, atau titik abu plus "Belum dipilih", tap pindah ke Atur bagian Printer).
-- Kosong: kotak besar bergaris putus-putus (Canvas), ikon Add, teks "Pilih PDF resi", tap membuka picker.
-- Ada file: kartu per file berisi nama file (satu baris, ellipsis tengah), "N halaman", stepper salinan (tombol minus, angka, tombol plus, 1 sampai 99), dan ikon hapus.
-- Tombol "Tambah PDF" kecil (tonal) di atas daftar.
-- Bar bawah menempel di atas NavigationBar: kiri "N label siap cetak" (N pakai angka besar), kanan tombol utama "Cetak". Nonaktif kalau 0 label.
-- Hapus dua tombol besar di dasar layar yang sekarang.
+- Daftar padat, satu baris per file:
+  - thumbnail halaman pertama, 48 x 72dp, kertas putih
+  - nama file satu baris, monospace 13sp, ellipsis di tengah
+  - "N hlm" redup
+  - stepper salinan ringkas di kanan (minus, angka, plus, 1 sampai 99)
+  - ikon hapus kecil
+- Thumbnail dirender kecil lewat PdfRenderer di luar main thread, di-cache per file, placeholder abu saat loading. Jangan render ulang tiap recompose.
+- Enam file harus muat tanpa scroll di HP biasa.
+- Kosong: teks "Belum ada PDF" dan satu tombol garis "Tambah PDF". Tanpa kotak besar.
+- Tombol garis "Tambah PDF" tetap ada di atas daftar kalau sudah ada file.
+- Bar bawah menempel di dasar layar: kiri "6 label" (angka monospace besar), kanan tombol Cetak oranye. Nonaktif kalau 0 label.
+- Menekan Cetak tanpa printer terpilih membuka pilih printer dulu, bukan error.
+
+## Overlay Cetak
+- Layar penuh, latar gelap. Tengah: "3 / 12" monospace sangat besar, di bawahnya garis progres tipis (animasi halus) dan teks "Mengirim ke printer".
+- Sukses: "Selesai", haptic sekali, tombol "Tutup".
+- Gagal: pesan error apa adanya, tombol "Coba lagi" dan "Tutup".
+- Tombol tidak bisa ditekan ganda saat jalan.
 
 ## Layar Atur
-- Preview menempel di atas (sticky), tinggi maksimal 38 persen layar. Kertas putih dengan bayangan lembut di atas latar gelap. Garis tipis penanda sel hasil grid. Di pojok chip kecil: "100 x 150 mm" dan "2 label".
-- Update preview dengan debounce 300ms, tampilkan indikator tipis (LinearProgressIndicator) saat merender.
-- Di bawahnya daftar seksi bisa dilipat (kartu): Label, Potong PDF, Bitmap, Printer. Label terbuka, lainnya tertutup. Header seksi: judul, ringkasan nilai di kanan (misal "2 x 1"), panah. animateContentSize.
-- Input angka dibikin ringkas, dua sampai tiga kolom per baris: Lebar dan Tinggi sebaris, Gap, Density, Speed sebaris, Kolom dan Baris sebaris, Margin dan Jarak sebaris, crop atas bawah kiri kanan dalam grid 2 x 2, Offset x dan y sebaris.
-- Threshold pakai Slider 0 sampai 255 dengan angka di kanan. Mode bitmap, Rotasi, dan Skala pakai SingleChoiceSegmentedButtonRow, bukan radio.
+- Preview menempel di atas, tinggi maksimal 38 persen layar. Kertas putih di atas latar gelap, garis tipis penanda sel hasil grid.
+- Di bawah preview satu baris monospace redup: "100 x 150 mm / 2 label".
+- Update preview dengan debounce 300ms, tampilkan LinearProgressIndicator tipis saat merender.
+- Seksi: Label, Potong PDF, Bitmap, Printer. Tanpa kartu isi: judul seksi (11sp monospace) plus garis putus-putus, isi langsung di bawahnya. Bisa dilipat, Label terbuka secara default, ringkasan nilai di kanan judul, animateContentSize.
+- Input angka outline radius 12dp, rapat, dua sampai tiga kolom per baris:
+  - Lebar dan Tinggi sebaris
+  - Gap, Density, Speed sebaris
+  - Kolom dan Baris sebaris
+  - Margin dan Jarak sebaris
+  - crop atas, bawah, kiri, kanan dalam grid 2 x 2
+  - Offset x dan y sebaris
+- Threshold pakai Slider 0 sampai 255 dengan angka monospace di kanan.
+- Mode bitmap, Rotasi, dan Skala pakai SingleChoiceSegmentedButtonRow, bukan radio.
 - Invert dan Lewati sel kosong pakai Switch dengan teks di kiri.
-- Printer: kartu dengan status, nama printer, dan tombol "Pilih printer". Pindahkan ke seksi sendiri yang gampang ketemu.
-
-## Layar Cetak
-- Sebelum cetak: kartu ringkasan, angka besar jumlah label, di bawahnya chip ukuran, gap, density, speed. Kalau printer belum dipilih: kartu peringatan (ikon Warning) dengan tombol "Pilih printer", dan tombol Cetak nonaktif.
-- Saat mencetak: progress melingkar besar dengan "3 / 12" di tengah, teks "Mencetak label", progress animasi halus. Tombol tidak bisa ditekan dua kali.
-- Sukses: ikon CheckCircle hijau yang muncul dengan skala pegas, teks "Selesai", haptic sekali, tombol tonal "Cetak lagi".
-- Gagal: kartu error merah redup dengan pesan jelas dan tombol "Coba lagi".
-- Tombol "Cetak lagi" cuma muncul setelah ada job selesai.
+- Printer: baris dengan status, nama, dan tombol garis "Pilih printer".
 
 ## Gerak
-- Pakai spring (dampingRatio sekitar 0.8, kaku sedang) buat skala dan posisi, tween 200 sampai 300ms buat fade.
+- Spring (damping sekitar 0.8) buat skala dan posisi, tween 200 sampai 300ms buat fade.
 - Tombol saat ditekan mengecil ke 0.97.
 - Kalau skala animasi sistem 0 (ANIMATOR_DURATION_SCALE), matikan animasi dekoratif.
 
 ## Aksesibilitas
 - Semua ikon dan tombol punya contentDescription.
-- Status jangan cuma warna, selalu ada ikon atau teks.
+- Status jangan cuma warna, selalu ada teks atau ikon.
 - Teks bisa membesar sampai 200 persen tanpa terpotong.
 
 ## Cara ngerjain
 Kerjakan berurutan, satu langkah satu commit, CI harus hijau tiap langkah:
-1. Tema (warna, tipografi, bentuk).
-2. Komponen bersama (kartu seksi, stepper, chip status, bar bawah).
-3. Navigasi bawah dan transisi.
-4. Layar File.
-5. Layar Atur.
-6. Layar Cetak.
-Selesai kalau ketiga layar sesuai dokumen ini dan semua fitur lama tetap jalan seperti sebelumnya.
+1. Tema (warna, tipografi, bentuk, aturan anti-generik).
+2. Komponen bersama (stepper, chip printer, seksi putus-putus, input rapat).
+3. Navigasi dua tab dan header.
+4. Layar File dengan thumbnail dan bar bawah.
+5. Overlay Cetak.
+6. Layar Atur.
+Selesai kalau semua layar sesuai dokumen ini dan semua fitur lama tetap jalan seperti sebelumnya.
 

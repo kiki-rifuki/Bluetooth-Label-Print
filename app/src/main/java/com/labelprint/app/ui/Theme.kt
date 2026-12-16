@@ -1,130 +1,186 @@
 package com.labelprint.app.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.labelprint.app.R
 
-private val BaseTypography = Typography()
+private val InstrumentSans = FontFamily(
+    Font(R.font.instrument_sans_semibold, FontWeight.SemiBold),
+)
+
+private val PlusJakartaSans = FontFamily(
+    Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
+    Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
+    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
+)
+
+private val SourceCodePro = FontFamily(
+    Font(R.font.source_code_pro_medium, FontWeight.Medium),
+)
+
+val MonoTextStyle = TextStyle(
+    fontFamily = SourceCodePro,
+    fontWeight = FontWeight.Medium,
+    fontSize = 14.sp,
+    lineHeight = 20.sp,
+    fontFeatureSettings = "tnum",
+)
+
+val TabularTextStyle = TextStyle(fontFeatureSettings = "tnum")
 
 private val AppTypography = Typography(
-    headlineLarge = BaseTypography.headlineLarge.copy(
+    displaySmall = TextStyle(
+        fontFamily = InstrumentSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 36.sp,
+        lineHeight = 44.sp,
+        letterSpacing = (-0.5).sp,
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = InstrumentSans,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
-        fontWeight = FontWeight.Medium,
+        letterSpacing = (-0.5).sp,
     ),
-    headlineSmall = BaseTypography.headlineSmall.copy(
-        fontSize = 23.sp,
-        lineHeight = 29.sp,
+    headlineMedium = TextStyle(
+        fontFamily = InstrumentSans,
         fontWeight = FontWeight.SemiBold,
+        fontSize = 28.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.25).sp,
     ),
-    titleMedium = BaseTypography.titleMedium.copy(
-        fontSize = 18.sp,
-        lineHeight = 23.sp,
+    headlineSmall = TextStyle(
+        fontFamily = InstrumentSans,
         fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp,
+        lineHeight = 32.sp,
     ),
-    bodyLarge = BaseTypography.bodyLarge.copy(
-        fontWeight = FontWeight.Normal,
+    titleLarge = TextStyle(
+        fontFamily = InstrumentSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+    ),
+    titleMedium = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
         lineHeight = 24.sp,
+        letterSpacing = 0.15.sp,
     ),
-    bodyMedium = BaseTypography.bodyMedium.copy(
-        fontWeight = FontWeight.Normal,
-        lineHeight = 21.sp,
-    ),
-    bodySmall = BaseTypography.bodySmall.copy(
-        fontWeight = FontWeight.Normal,
-        lineHeight = 18.sp,
-    ),
-    labelLarge = BaseTypography.labelLarge.copy(
+    titleSmall = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.1.sp,
     ),
-    labelMedium = BaseTypography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-    labelSmall = BaseTypography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.25.sp,
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.25.sp,
+    ),
+    bodySmall = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.4.sp,
+    ),
+    labelLarge = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp,
+    ),
+    labelMedium = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp,
+    ),
+    labelSmall = TextStyle(
+        fontFamily = PlusJakartaSans,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp,
+    ),
 )
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
+    extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(24.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(50.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF0B57D0),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD3E3FD),
-    onPrimaryContainer = Color(0xFF041E49),
-    secondary = Color(0xFF1A0DAB),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD3E3FD),
-    onSecondaryContainer = Color(0xFF041E49),
-    tertiary = Color(0xFF1A0DAB),
-    onTertiary = Color(0xFFFFFFFF),
-    background = Color(0xFFFFFFFF),
-    onBackground = Color(0xFF1F1F1F),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1F1F1F),
-    surfaceVariant = Color(0xFFF3F5F6),
-    onSurfaceVariant = Color(0xFF444746),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8F9FA),
-    surfaceContainer = Color(0xFFF3F5F6),
-    surfaceContainerHigh = Color(0xFFE9EDF0),
-    surfaceContainerHighest = Color(0xFFE1E6EA),
-    outline = Color(0xFF747775),
-    outlineVariant = Color(0xFFF8F9FA),
-    error = Color(0xFFB3261E),
-    inverseSurface = Color(0xFF303030),
-    inverseOnSurface = Color(0xFFF3F5F6),
-    inversePrimary = Color(0xFFD3E3FD),
-)
-
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFA8C7FA),
-    onPrimary = Color(0xFF062E6F),
-    primaryContainer = Color(0xFF0842A0),
-    onPrimaryContainer = Color(0xFFD3E3FD),
-    secondary = Color(0xFFC3C6F5),
-    onSecondary = Color(0xFF1F1468),
-    secondaryContainer = Color(0xFF0842A0),
-    onSecondaryContainer = Color(0xFFD3E3FD),
-    tertiary = Color(0xFFC3C6F5),
-    onTertiary = Color(0xFF1F1468),
-    background = Color(0xFF131314),
-    onBackground = Color(0xFFE3E3E3),
-    surface = Color(0xFF131314),
-    onSurface = Color(0xFFE3E3E3),
-    surfaceVariant = Color(0xFF1E1F20),
-    onSurfaceVariant = Color(0xFFC4C7C5),
-    surfaceContainerLowest = Color(0xFF0E0E0F),
-    surfaceContainerLow = Color(0xFF191A1B),
-    surfaceContainer = Color(0xFF1E1F20),
-    surfaceContainerHigh = Color(0xFF282A2C),
-    surfaceContainerHighest = Color(0xFF333537),
-    outline = Color(0xFF8E918F),
-    outlineVariant = Color(0xFF282A2C),
-    error = Color(0xFFFFB4AB),
-    inverseSurface = Color(0xFFE3E3E3),
-    inverseOnSurface = Color(0xFF1F1F1F),
-    inversePrimary = Color(0xFF0B57D0),
+private val MatchaColors = darkColorScheme(
+    primary = Color(0xFFB0CFA5),
+    onPrimary = Color(0xFF2C4727),
+    primaryContainer = Color(0xFF3E5937),
+    onPrimaryContainer = Color(0xFFCCECC0),
+    secondary = Color(0xFFBBCCB2),
+    onSecondary = Color(0xFF364431),
+    secondaryContainer = Color(0xFF313F2D),
+    onSecondaryContainer = Color(0xFFB3C4AB),
+    tertiary = Color(0xFFFFFDB8),
+    onTertiary = Color(0xFF62622C),
+    tertiaryContainer = Color(0xFFF0EFAB),
+    onTertiaryContainer = Color(0xFF595924),
+    error = Color(0xFFF97758),
+    onError = Color(0xFF450900),
+    errorContainer = Color(0xFF85230A),
+    onErrorContainer = Color(0xFFFF9B82),
+    background = Color(0xFF0C0F0B),
+    onBackground = Color(0xFFE1E8DA),
+    surface = Color(0xFF0C0F0B),
+    onSurface = Color(0xFFE1E8DA),
+    surfaceVariant = Color(0xFF21271F),
+    onSurfaceVariant = Color(0xFFA6ADA1),
+    surfaceDim = Color(0xFF0C0F0B),
+    surfaceBright = Color(0xFF282E25),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF10140F),
+    surfaceContainer = Color(0xFF161B14),
+    surfaceContainerHigh = Color(0xFF1C211A),
+    surfaceContainerHighest = Color(0xFF21271F),
+    outline = Color(0xFF71776C),
+    outlineVariant = Color(0xFF434A40),
+    inverseSurface = Color(0xFFF8FAF2),
+    inverseOnSurface = Color(0xFF535650),
+    inversePrimary = Color(0xFF4A6643),
+    scrim = Color(0xFF000000),
 )
 
 @Composable
 fun LabelprintTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = MatchaColors,
         typography = AppTypography,
         shapes = AppShapes,
         content = content,

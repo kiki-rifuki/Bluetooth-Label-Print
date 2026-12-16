@@ -30,19 +30,30 @@ private val cache: MutableMap<String, ImageBitmap> = Collections.synchronizedMap
     }
 )
 
+data class LabelThumbnail(
+    val image: ImageBitmap? = null,
+    val loading: Boolean = true,
+)
+
 @Composable
-fun rememberLabelThumbnail(uri: String, settings: PrinterSettings): ImageBitmap? {
+fun rememberLabelThumbnail(uri: String, settings: PrinterSettings): LabelThumbnail {
     val context = LocalContext.current.applicationContext
     val key = "$uri|${settings.hashCode()}"
-    val state = produceState(initialValue = cache[key], key1 = key) {
+    val cached = cache[key]
+    val state = produceState(
+        initialValue = if (cached != null) LabelThumbnail(cached, false) else LabelThumbnail(),
+        key1 = key,
+    ) {
         cache[key]?.let {
-            value = it
+            value = LabelThumbnail(it, false)
             return@produceState
         }
         delay(150)
-        value = withContext(Dispatchers.IO) {
+        val image = withContext(Dispatchers.IO) {
             renderLock.withLock { load(context, uri, settings) }
-        }?.also { cache[key] = it }
+        }
+        if (image != null) cache[key] = image
+        value = LabelThumbnail(image, false)
     }
     return state.value
 }

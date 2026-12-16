@@ -13,7 +13,7 @@
 
 <h2>Cara pakai</h2>
 <ol>
-  <li>Tekan tombol <b>+</b> lalu pilih <b>Tambah PDF</b>.</li>
+  <li>Tekan tombol <b>Tambah PDF</b> atau <b>Pilih file PDF</b>.</li>
   <li>Atur jumlah salinan tiap file dengan tombol &minus; dan +.</li>
   <li>Buka <b>Setelan</b> untuk mengatur ukuran label, grid potong, dan bitmap. Cek preview-nya.</li>
   <li>Pilih printer Bluetooth di setelan Printer (pair dulu di pengaturan Bluetooth HP).</li>

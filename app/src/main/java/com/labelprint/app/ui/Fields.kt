@@ -1,6 +1,10 @@
 package com.labelprint.app.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -9,11 +13,14 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.labelprint.app.R
 
 @Composable
@@ -28,16 +35,31 @@ fun NumberField(
     var text by rememberSaveable { mutableStateOf(value.toString()) }
     val parsed = text.toIntOrNull()
     val valid = parsed != null && parsed in range
-    val container = MaterialTheme.colorScheme.surfaceContainer
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val container = MaterialTheme.colorScheme.surfaceContainerHighest
+    val shape = RoundedCornerShape(16.dp)
+    val borderColor = when {
+        !valid -> MaterialTheme.colorScheme.error
+        focused -> MaterialTheme.colorScheme.primary
+        else -> Color.Transparent
+    }
     val colors = TextFieldDefaults.colors(
         focusedContainerColor = container,
         unfocusedContainerColor = container,
         disabledContainerColor = container,
         errorContainerColor = container,
-        focusedIndicatorColor = container,
-        unfocusedIndicatorColor = container,
-        disabledIndicatorColor = container,
-        errorIndicatorColor = container,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+        errorIndicatorColor = Color.Transparent,
+        focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        errorLabelColor = MaterialTheme.colorScheme.error,
+        cursorColor = MaterialTheme.colorScheme.primary,
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        errorTextColor = MaterialTheme.colorScheme.onSurface,
     )
 
     TextField(
@@ -46,17 +68,31 @@ fun NumberField(
             text = input
             input.toIntOrNull()?.takeIf { it in range }?.let(onValueChange)
         },
-        label = { Text(label) },
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+            )
+        },
+        textStyle = MonoTextStyle,
         isError = !valid,
         supportingText = if (valid) {
             null
         } else {
-            { Text(stringResource(R.string.error_range, range.first, range.last)) }
+            {
+                Text(
+                    text = stringResource(R.string.error_range, range.first, range.last),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
         },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
-        shape = MaterialTheme.shapes.small,
+        shape = shape,
         colors = colors,
-        modifier = modifier.fillMaxWidth(),
+        interactionSource = interaction,
+        modifier = modifier
+            .fillMaxWidth()
+            .border(1.dp, borderColor, shape),
     )
 }

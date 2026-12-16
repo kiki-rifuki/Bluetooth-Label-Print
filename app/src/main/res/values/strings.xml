@@ -21,11 +21,22 @@
     <string name="printer_not_connected">Printer belum tersambung</string>
     <string name="action_delete_file">Hapus file</string>
     <string name="action_close">Tutup</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_pick_pdf">Pilih file PDF</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_apply">Terapkan</string>
+    <string name="file_empty_body">Tambah PDF untuk mulai mencetak label.</string>
+    <string name="loading_pdf">Memuat PDF…</string>
 
     <string name="settings_section_preview">Preview</string>
     <string name="settings_preview">Preview label pertama</string>
     <string name="action_choose_printer">Pilih printer</string>
     <string name="settings_preview_empty">Tambah PDF untuk melihat preview.</string>
+    <string name="preview_loading">Memuat preview…</string>
+    <string name="preview_unavailable">Preview tidak tersedia untuk PDF ini.</string>
+    <string name="preview_file_info">%1$s · %2$s</string>
+    <string name="page_count">%1$d halaman</string>
+    <string name="label_size_badge">%1$d×%2$d mm</string>
 
     <string name="settings_section_label">Label</string>
     <string name="settings_width">Lebar label (mm)</string>
@@ -44,6 +55,10 @@
     <string name="settings_crop_left">Potong kiri per sel (mm)</string>
     <string name="settings_crop_right">Potong kanan per sel (mm)</string>
     <string name="settings_skip_empty">Lewati sel kosong</string>
+    <string name="settings_crop_card_title">Grid &amp; pemotongan sel</string>
+    <string name="settings_crop_action">Potong</string>
+    <string name="settings_crop_desc">Atur grid kolom, baris, margin, dan pemotongan tiap sel.</string>
+    <string name="settings_crop_summary">%1$d×%2$d sel · Margin %3$d mm</string>
 
     <string name="settings_section_bitmap">Bitmap</string>
     <string name="settings_bitmap_mode">Mode bitmap</string>
@@ -56,15 +71,22 @@
     <string name="settings_scale">Skala</string>
     <string name="settings_scale_fit">Muat (fit)</string>
     <string name="settings_scale_fill">Penuh (fill)</string>
-    <string name="settings_offset_x">Offset x (dot)</string>
-    <string name="settings_offset_y">Offset y (dot)</string>
+    <string name="settings_offset_x">Offset X (dot)</string>
+    <string name="settings_offset_y">Offset Y (dot)</string>
+    <string name="settings_transform_title">Rotasi, skala &amp; offset</string>
+    <string name="settings_transform_desc">Sesuaikan orientasi dan posisi cetak pada kertas termal.</string>
+    <string name="settings_transform_action">Atur</string>
+    <string name="settings_transform_summary">%1$d° · %2$s · Offset %3$d, %4$d</string>
 
     <string name="settings_section_printer">Printer</string>
     <string name="printer_none">Belum dipilih</string>
     <string name="printer_pick">Pilih printer</string>
+    <string name="printer_pick_desc">Perangkat Bluetooth termal yang sudah dipasangkan.</string>
     <string name="printer_empty">Tidak ada printer Bluetooth. Pair printer dulu di pengaturan Bluetooth HP.</string>
+    <string name="printer_bluetooth_thermal">Bluetooth termal</string>
 
     <string name="print_success">Selesai. %1$d label terkirim.</string>
+    <string name="print_failed">Cetak gagal</string>
 
     <string name="error_range">Harus %1$d sampai %2$d</string>
     <string name="error_no_files">Pilih PDF dulu.</string>

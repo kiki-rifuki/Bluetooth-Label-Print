@@ -55,10 +55,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var preview by mutableStateOf<Bitmap?>(null)
         private set
 
+    var filesLoading by mutableStateOf(false)
+        private set
+
+    var previewLoading by mutableStateOf(false)
+        private set
+
     val files = mutableStateListOf<PdfFileItem>()
 
     private var nextId = 0L
     private var previewJob: Job? = null
+    private var previewGeneration = 0
     private var previewPage: Bitmap? = null
     private var previewPageUri: String? = null
     @Volatile
@@ -67,28 +74,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun addFiles(uris: List<Uri>) {
         if (uris.isEmpty()) return
         fileError = null
+        filesLoading = true
         viewModelScope.launch {
-            var failed = 0
-            val added = withContext(Dispatchers.IO) {
-                val items = mutableListOf<PdfFileItem>()
-                for (uri in uris) {
-                    runCatching {
-                        items.add(
-                            PdfFileItem(
-                                id = nextId++,
-                                uri = uri.toString(),
-                                name = displayName(uri),
-                                pageCount = PdfLabels.pageCount(getApplication<Application>(), uri),
-                                copies = 1,
+            try {
+                var failed = 0
+                val added = withContext(Dispatchers.IO) {
+                    val items = mutableListOf<PdfFileItem>()
+                    for (uri in uris) {
+                        runCatching {
+                            items.add(
+                                PdfFileItem(
+                                    id = nextId++,
+                                    uri = uri.toString(),
+                                    name = displayName(uri),
+                                    pageCount = PdfLabels.pageCount(getApplication<Application>(), uri),
+                                    copies = 1,
+                                )
                             )
-                        )
-                    }.onFailure { failed++ }
+                        }.onFailure { failed++ }
+                    }
+                    items
                 }
-                items
+                files.addAll(added)
+                if (failed > 0) fileError = getString(R.string.error_pdf)
+                updatePreview()
+            } finally {
+                filesLoading = false
             }
-            files.addAll(added)
-            if (failed > 0) fileError = getString(R.string.error_pdf)
-            updatePreview()
         }
     }
 
@@ -124,9 +136,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updatePreview() {
         previewJob?.cancel()
+        val generation = ++previewGeneration
         val file = files.firstOrNull()
         if (file == null) {
             preview = null
+            previewLoading = false
             previewPage?.recycle()
             previewPage = null
             previewPageUri = null
@@ -135,15 +149,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val current = settings
         val uri = Uri.parse(file.uri)
         previewJob = viewModelScope.launch {
-            delay(150)
-            preview = withContext(Dispatchers.IO) {
-                runCatching {
-                    val page = renderPreviewPage(uri) ?: return@runCatching null
-                    val cell = PdfLabels.cells(page.width, page.height, current).firstOrNull()
-                        ?: return@runCatching null
-                    val bytes = PdfLabels.labelBytes(page, cell, current)
-                    PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
-                }.getOrNull()
+            try {
+                delay(150)
+                if (generation != previewGeneration) return@launch
+                previewLoading = true
+                val next = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val page = renderPreviewPage(uri) ?: return@runCatching null
+                        val cell = PdfLabels.cells(page.width, page.height, current).firstOrNull()
+                            ?: return@runCatching null
+                        val bytes = PdfLabels.labelBytes(page, cell, current)
+                        PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
+                    }.getOrNull()
+                }
+                if (generation == previewGeneration) preview = next
+            } finally {
+                if (generation == previewGeneration) previewLoading = false
             }
         }
     }

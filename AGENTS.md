@@ -15,18 +15,57 @@ Labelprint: aplikasi Android buat print label ke printer thermal Xprinter XP-D46
 - Stack: Kotlin, Jetpack Compose, Material 3. Jaga dependency seminimal mungkin.
 - Dilarang nambah library navigasi, DI, atau database. Navigasi pakai state biasa, simpan setting pakai SharedPreferences.
 
+## Cara ambil keputusan
+- Jangan berhenti buat nanya hal kecil. Putusin sendiri pilihan paling sederhana, lanjut kerja, lalu laporin di akhir tugas.
+- Tanya Kiki hanya kalau ada hal yang bisa bikin kode harus dibuang total.
+- Jangan ngarang perintah printer di luar Referensi TSPL.
+
 ## Printer
-- Model: XP-D4601B, thermal label.
-- Bahasa perintah: TSPL. Kirim raw bytes, bukan PrintManager Android.
-- Ukuran label, gap, density, speed diset lewat SIZE, GAP, DENSITY, SPEED di awal tiap job.
-- Satu batch = satu job: kirim semua label berurutan, jangan buka koneksi baru per label.
-- Jenis koneksi (USB, Bluetooth, LAN) dan ada tidaknya auto cutter: tanya Kiki, jangan nebak.
-- Perintah harus sesuai manual XP-D4601B. Kalau ragu, tanya.
+- Model: XP-D4601B, thermal label. Asumsi 203 dpi (8 dot per mm).
+- Bahasa perintah: TSPL. Kirim raw bytes ASCII, tiap baris diakhiri \r\n. Bukan PrintManager Android.
+- Gunakan hanya perintah di Referensi TSPL di bawah.
+- Koneksi: belum ditentukan, jangan berhenti. Bikin satu fungsi send(bytes) di printer/, implement Bluetooth SPP (RFCOMM) dulu. Tandai: shortcut: Bluetooth saja, tambah USB/LAN kalau Kiki minta.
+- Satu batch = satu job: kirim semua label berurutan dalam satu koneksi, jangan buka koneksi baru per label.
+
+## Referensi TSPL
+- SIZE 50 mm,30 mm : ukuran label
+- GAP 3 mm,0 mm : jarak antar label
+- DIRECTION 0 : arah cetak. Kalau hasil terbalik, ganti ke 1
+- DENSITY 8 : kegelapan, 0 sampai 15
+- SPEED 4 : kecepatan cetak
+- SET CUTTER 1 : potong setelah tiap label
+- SET CUTTER BATCH : potong sekali di akhir job
+- SET CUTTER OFF : jangan potong
+- CLS : kosongin buffer sebelum tiap label
+- TEXT x,y,"font",rotasi,xmul,ymul,"isi" : cetak teks. Contoh font "3", rotasi 0, mul 1,1
+- PRINT 1,n : cetak 1 set dengan n salinan
+
+Contoh satu job batch (header sekali, lalu per label diulang):
+
+```
+SIZE 50 mm,30 mm
+GAP 3 mm,0 mm
+DIRECTION 0
+DENSITY 8
+SPEED 4
+SET CUTTER 1
+CLS
+TEXT 20,20,"3",0,1,1,"Label A"
+PRINT 1,2
+CLS
+TEXT 20,20,"3",0,1,1,"Label B"
+PRINT 1,1
+```
+
+- Header (SIZE sampai SET CUTTER) dikirim sekali di awal job.
+- Mode potong dari config: per label = SET CUTTER 1, per batch = SET CUTTER BATCH, mati = SET CUTTER OFF.
+- Kalau printer gak punya cutter, perintah SET CUTTER diabaikan printer, itu bukan bug kode.
+- Kalau butuh hal printer yang gak ada di referensi ini, jangan ngarang. Tulis sebagai shortcut dan laporin di akhir tugas.
 
 ## Fitur inti
 - Batch: input banyak label, tiap label punya teks dan jumlah salinan, semua dikirim dalam satu job.
-- Potong: mode cut per label atau per batch, nilainya dari config.
-- Ukuran label dan margin dibaca dari satu config, jangan di-hardcode di banyak tempat.
+- Potong: mode cut per label, per batch, atau mati, nilainya dari config.
+- Ukuran label, gap, density, speed, dan margin dibaca dari satu config, jangan di-hardcode di banyak tempat.
 
 ## UI
 - Material 3, tema terang dan gelap ikut sistem, dynamic color boleh.
@@ -64,7 +103,8 @@ Labelprint: aplikasi Android buat print label ke printer thermal Xprinter XP-D46
 - Shortcut yang punya batas ditandai: shortcut: <batas>, <kapan upgrade>.
 - Jangan tambah dependency, abstraksi, atau fitur yang gak diminta.
 - Jangan hapus validasi input, error handling, atau penanganan data hilang.
-- Logika non-trivial (hitung layout batch, posisi potong, generator TSPL) wajib ada satu test kecil.
+- Logika non-trivial (hitung layout batch, posisi potong) wajib ada satu test kecil.
+- Generator TSPL wajib ada test yang assert string hasilnya sama persis dengan contoh job di Referensi TSPL.
 
 ## Larangan
 - Jangan edit file di luar scope tugas.
@@ -72,5 +112,5 @@ Labelprint: aplikasi Android buat print label ke printer thermal Xprinter XP-D46
 - Jangan ganti nama aplikasi, applicationId, atau icon tanpa diminta.
 
 ## Selesai tiap tugas
-Tutup dengan 1-2 baris: apa yang dilewati atau gak dicek, dan risikonya.
+Tutup dengan 1-2 baris: apa yang dilewati atau gak dicek, keputusan yang diambil sendiri, dan risikonya.
 

@@ -89,6 +89,7 @@ fun App(model: AppViewModel) {
                         screenName = Screen.Print.name
                         model.print()
                     },
+                    onOpenSettings = { screenName = Screen.Settings.name },
                 )
 
                 Screen.Settings -> SettingsScreen(model)

@@ -6,10 +6,10 @@
     <string name="screen_settings">Atur</string>
     <string name="screen_print">Cetak</string>
 
-    <string name="file_empty">Belum ada PDF. Pilih PDF dulu.</string>
     <string name="file_pages">Halaman: %1$d</string>
     <string name="file_copies">Jumlah salinan</string>
-    <string name="action_pick_pdf">Pilih PDF</string>
+    <string name="file_pick_pdf">Pilih PDF resi</string>
+    <string name="action_add_pdf">Tambah PDF</string>
     <string name="action_print">Cetak</string>
     <string name="action_print_again">Cetak lagi</string>
     <string name="action_copies_dec">Kurangi salinan</string>

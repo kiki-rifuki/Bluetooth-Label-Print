@@ -19,6 +19,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // shortcut: release pakai debug key, buat keystore CI sebelum APK dibagikan
             signingConfig = signingConfigs.getByName("debug")
         }
     }

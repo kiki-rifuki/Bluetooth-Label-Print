@@ -84,7 +84,11 @@ fun App(model: AppViewModel) {
     ) { uris -> model.addFiles(uris) }
     val requestBluetooth = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { }
+    ) { granted ->
+        if (!granted) {
+            scope.launch { snackbar.showSnackbar(context.getString(R.string.error_bluetooth)) }
+        }
+    }
     fun ensureBluetooth(): Boolean {
         val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
             context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
@@ -233,7 +237,7 @@ fun App(model: AppViewModel) {
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Button(
-                            onClick = model::print,
+                            onClick = { if (ensureBluetooth()) model.print() },
                             enabled = printerSelected && labels > 0 && running == null,
                         ) {
                             Text(stringResource(R.string.action_print))
@@ -313,8 +317,10 @@ fun App(model: AppViewModel) {
             model = model,
             onDismiss = { settingsOpen = false },
             onPickPrinter = {
-                model.refreshPrinters()
-                pickingPrinter = true
+                if (ensureBluetooth()) {
+                    model.refreshPrinters()
+                    pickingPrinter = true
+                }
             },
         )
     }

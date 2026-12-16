@@ -34,6 +34,8 @@ sealed interface PrintState {
     data class Failed(val message: String) : PrintState
 }
 
+private class PrintCancelled : Exception()
+
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val store = SettingsStore(application)
@@ -53,13 +55,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var preview by mutableStateOf<Bitmap?>(null)
         private set
 
-    var printLog by mutableStateOf("")
-        private set
-
     val files = mutableStateListOf<PdfFileItem>()
 
     private var nextId = 0L
     private var previewJob: Job? = null
+    private var previewPage: Bitmap? = null
+    private var previewPageUri: String? = null
+    @Volatile
+    private var cancelRequested = false
 
     fun addFiles(uris: List<Uri>) {
         if (uris.isEmpty()) return
@@ -124,27 +127,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val file = files.firstOrNull()
         if (file == null) {
             preview = null
+            previewPage?.recycle()
+            previewPage = null
+            previewPageUri = null
             return
         }
         val current = settings
+        val uri = Uri.parse(file.uri)
         previewJob = viewModelScope.launch {
             delay(150)
             preview = withContext(Dispatchers.IO) {
                 runCatching {
-                    PdfLabels.withRenderer(getApplication<Application>(), Uri.parse(file.uri)) { renderer ->
-                        if (renderer.pageCount == 0) return@withRenderer null
-                        val page = PdfLabels.renderPage(renderer, 0)
-                        try {
-                            val cell = pageCells(page, current).firstOrNull()
-                                ?: return@withRenderer null
-                            val bytes = PdfLabels.labelBytes(page, cell, current)
-                            PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
-                        } finally {
-                            page.recycle()
-                        }
-                    }
+                    val page = renderPreviewPage(uri) ?: return@runCatching null
+                    val cell = pageCells(page, current).firstOrNull() ?: return@runCatching null
+                    val bytes = PdfLabels.labelBytes(page, cell, current)
+                    PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
                 }.getOrNull()
             }
+        }
+    }
+
+    private fun renderPreviewPage(uri: Uri): Bitmap? {
+        val key = uri.toString()
+        previewPage?.takeIf { previewPageUri == key && !it.isRecycled }?.let { return it }
+        previewPage?.recycle()
+        previewPage = null
+        previewPageUri = null
+        return PdfLabels.withRenderer(getApplication<Application>(), uri) { renderer ->
+            if (renderer.pageCount == 0) null else PdfLabels.renderPage(renderer, 0)
+        }?.also {
+            previewPage = it
+            previewPageUri = key
         }
     }
 
@@ -163,13 +176,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val batch = files.toList()
         val planned = labelCount(batch, current)
         printState = PrintState.Running(0, planned)
-        val log = StringBuilder()
-        log.append("printer: ").append(current.printerName)
-            .append(" (").append(current.printerAddress).append(")\n")
-        log.append("label: ").append(current.labelWidthMm).append(" x ")
-            .append(current.labelHeightMm).append(" mm, grid ")
-            .append(current.gridCols).append(" x ").append(current.gridRows).append("\n")
-        printLog = ""
+        cancelRequested = false
 
         viewModelScope.launch {
             val result = runCatching {
@@ -177,7 +184,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     var printed = 0
                     var total = planned
                     BluetoothPrinter.send(getApplication<Application>(), current.printerAddress) { stream ->
-                        log.append("koneksi: ok\n")
                         BluetoothPrinter.write(stream, Tspl.header(current).toByteArray(Charsets.US_ASCII))
                         val width = current.labelWidthDots
                         val height = current.labelHeightDots
@@ -190,8 +196,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                     val page = PdfLabels.renderPage(renderer, index)
                                     try {
                                         for (cell in pageCells(page, current)) {
+                                            if (cancelRequested) throw PrintCancelled()
                                             val pixels = PdfLabels.labelPixels(page, cell, current)
-                                            if (current.skipEmpty && Raster.blank(pixels)) {
+                                            if (current.skipEmpty && Raster.blank(pixels, current.threshold)) {
                                                 total -= file.copies
                                                 printState = PrintState.Running(printed, total)
                                                 continue
@@ -223,14 +230,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             printState = result.fold(
                 onSuccess = { PrintState.Success(it) },
-                onFailure = { PrintState.Failed(describe(it)) },
+                onFailure = {
+                    if (it is PrintCancelled) PrintState.Idle else PrintState.Failed(describe(it))
+                },
             )
-            result.fold(
-                onSuccess = { log.append("selesai: ").append(it).append(" label\n") },
-                onFailure = { log.append("gagal: ").append(it.stackTraceToString()) },
-            )
-            printLog = log.toString()
         }
+    }
+
+    fun cancelPrint() {
+        cancelRequested = true
     }
 
     private fun pageCells(page: Bitmap, value: PrinterSettings): List<Box> {

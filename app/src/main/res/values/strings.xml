@@ -2,15 +2,9 @@
 <resources>
     <string name="app_name">Labelprint</string>
 
-    <string name="screen_file">File</string>
-    <string name="screen_settings">Atur</string>
-    <string name="screen_print">Cetak</string>
-
-    <string name="file_pages">Halaman: %1$d</string>
-    <string name="file_copies">Jumlah salinan</string>
-    <string name="file_pick_pdf">Pilih PDF resi</string>
     <string name="action_add_pdf">Tambah PDF</string>
     <string name="action_print">Cetak</string>
+    <string name="action_stop">Berhenti</string>
     <string name="action_settings">Setelan</string>
     <string name="action_menu_open">Buka menu</string>
     <string name="action_menu_close">Tutup menu</string>
@@ -18,12 +12,8 @@
     <string name="file_deleted">File dihapus</string>
     <string name="printing_progress">Mencetak %1$d dari %2$d</string>
     <string name="label_total">%1$d label</string>
-    <string name="action_print_again">Cetak lagi</string>
     <string name="action_copies_dec">Kurangi salinan</string>
     <string name="action_copies_inc">Tambah salinan</string>
-    <string name="action_toggle_section">Tampilkan atau sembunyikan %1$s</string>
-    <string name="label_ready_suffix">label siap cetak</string>
-    <string name="label_unit">label</string>
     <string name="file_pages_short">%1$d hlm</string>
     <string name="file_empty">Belum ada PDF. Tekan + untuk menambah.</string>
     <string name="file_thumbnail">Pratinjau %1$s</string>
@@ -33,11 +23,6 @@
 
     <string name="settings_section_preview">Preview</string>
     <string name="settings_preview">Preview label pertama</string>
-    <string name="preview_size">%1$d x %2$d mm</string>
-    <string name="preview_count">%1$d label</string>
-    <string name="preview_caption">%1$d x %2$d mm / %3$d label</string>
-    <string name="size_summary">%1$d x %2$d mm</string>
-    <string name="grid_summary">%1$d x %2$d</string>
     <string name="action_choose_printer">Pilih printer</string>
     <string name="settings_preview_empty">Tambah PDF untuk melihat preview.</string>
 
@@ -70,36 +55,15 @@
     <string name="settings_scale">Skala</string>
     <string name="settings_scale_fit">Muat (fit)</string>
     <string name="settings_scale_fill">Penuh (fill)</string>
-    <string name="settings_offset">Offset</string>
     <string name="settings_offset_x">Offset x (dot)</string>
     <string name="settings_offset_y">Offset y (dot)</string>
 
     <string name="settings_section_printer">Printer</string>
-    <string name="settings_printer">Printer</string>
     <string name="printer_none">Belum dipilih</string>
     <string name="printer_pick">Pilih printer</string>
     <string name="printer_empty">Tidak ada printer Bluetooth. Pair printer dulu di pengaturan Bluetooth HP.</string>
 
-    <string name="print_summary_files">File: %1$d, halaman: %2$d</string>
-    <string name="print_summary_labels">Perkiraan label: %1$d</string>
-    <string name="print_summary_size">Ukuran: %1$d x %2$d mm</string>
-    <string name="print_summary_gap">Gap: %1$d mm</string>
-    <string name="print_summary_density">Density: %1$d</string>
-    <string name="print_summary_speed">Speed: %1$d</string>
-    <string name="print_summary_printer">Printer: %1$s</string>
-    <string name="print_progress">Mencetak label %1$d dari %2$d</string>
     <string name="print_success">Selesai. %1$d label terkirim.</string>
-    <string name="print_failed">Gagal: %1$s</string>
-    <string name="print_summary_title">Ringkasan</string>
-    <string name="print_no_printer">Printer belum dipilih. Pilih printer dulu sebelum mencetak.</string>
-    <string name="print_in_progress">Mencetak label</string>
-    <string name="print_done_title">Selesai</string>
-    <string name="print_sent">%1$d label terkirim</string>
-    <string name="print_failed_title">Gagal</string>
-    <string name="action_retry">Coba lagi</string>
-    <string name="print_counter">%1$d / %2$d</string>
-    <string name="print_sending">Mengirim ke printer</string>
-    <string name="print_log">Log</string>
 
     <string name="error_range">Harus %1$d sampai %2$d</string>
     <string name="error_no_files">Pilih PDF dulu.</string>

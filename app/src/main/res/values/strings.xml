@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Labelprint</string>
+
+    <string name="screen_label">Label</string>
+    <string name="screen_settings">Pengaturan</string>
+    <string name="screen_print">Cetak</string>
+
+    <string name="label_empty">Belum ada label. Tambah label dulu.</string>
+    <string name="label_text">Teks label</string>
+    <string name="label_copies">Jumlah salinan</string>
+    <string name="action_add_label">Tambah label</string>
+    <string name="action_print">Cetak</string>
+    <string name="action_print_again">Cetak lagi</string>
+    <string name="action_delete_label">Hapus label</string>
+    <string name="action_close">Tutup</string>
+
+    <string name="settings_width">Lebar label (mm)</string>
+    <string name="settings_height">Tinggi label (mm)</string>
+    <string name="settings_gap">Gap (mm)</string>
+    <string name="settings_margin_x">Margin kiri (mm)</string>
+    <string name="settings_margin_y">Margin atas (mm)</string>
+    <string name="settings_density">Density</string>
+    <string name="settings_speed">Speed</string>
+    <string name="settings_cut_mode">Mode potong</string>
+    <string name="settings_cut_per_label">Potong per label</string>
+    <string name="settings_cut_per_batch">Potong per batch</string>
+    <string name="settings_printer">Printer</string>
+    <string name="error_range">Harus %1$d sampai %2$d</string>
+
+    <string name="printer_none">Belum dipilih</string>
+    <string name="printer_pick">Pilih printer</string>
+    <string name="printer_empty">Tidak ada printer Bluetooth. Pair printer dulu di pengaturan Bluetooth HP.</string>
+
+    <string name="print_summary_labels">Jumlah label: %1$d</string>
+    <string name="print_summary_copies">Total salinan: %1$d</string>
+    <string name="print_summary_size">Ukuran: %1$d x %2$d mm</string>
+    <string name="print_summary_gap">Gap: %1$d mm</string>
+    <string name="print_summary_density">Density: %1$d</string>
+    <string name="print_summary_speed">Speed: %1$d</string>
+    <string name="print_summary_cut">Mode potong: %1$s</string>
+    <string name="print_summary_printer">Printer: %1$s</string>
+    <string name="print_sending">Mengirim ke printer…</string>
+    <string name="print_success">Selesai. %1$d label terkirim.</string>
+    <string name="print_failed">Gagal: %1$s</string>
+    <string name="error_no_labels">Isi teks label dulu.</string>
+    <string name="error_no_printer">Pilih printer di layar Pengaturan.</string>
+    <string name="error_bluetooth">Bluetooth tidak aktif atau izin Bluetooth ditolak.</string>
+</resources>

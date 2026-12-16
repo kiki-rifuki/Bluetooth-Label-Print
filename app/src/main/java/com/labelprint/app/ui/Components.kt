@@ -5,41 +5,51 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -51,15 +61,37 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.R
+import com.labelprint.app.data.PrinterOption
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text.uppercase(),
-        style = MaterialTheme.typography.titleSmall,
+        style = Tech.Section,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )
+}
+
+@Composable
+fun DashedDivider(modifier: Modifier = Modifier) {
+    val color = MaterialTheme.colorScheme.outline
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(1.dp),
+    ) {
+        drawLine(
+            color = color,
+            start = Offset(0f, size.height / 2f),
+            end = Offset(size.width, size.height / 2f),
+            strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(
+                floatArrayOf(6.dp.toPx(), 6.dp.toPx()),
+                0f,
+            ),
+        )
+    }
 }
 
 @Composable
@@ -71,10 +103,8 @@ fun SectionCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val toggleDescription = stringResource(R.string.action_toggle_section, title)
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    val toggleLabel = stringResource(R.string.action_toggle_section, title)
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(),
@@ -82,22 +112,21 @@ fun SectionCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clickable(role = Role.Button, onClick = onToggle)
-                .semantics { contentDescription = toggleDescription }
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClickLabel = toggleLabel, onClick = onToggle),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
+                text = title.uppercase(),
+                style = Tech.Section,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
             if (summary.isNotBlank()) {
                 Text(
                     text = summary,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = Tech.Small,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -106,12 +135,15 @@ fun SectionCard(
             Icon(
                 imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
+        DashedDivider()
         if (expanded) {
             Column(
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 content = content,
             )
         }
@@ -137,15 +169,17 @@ fun Stepper(
         ) {
             Text(
                 text = "\u2212",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.clearAndSetSemantics { contentDescription = minusDescription },
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = minusDescription
+                },
             )
         }
         Text(
             text = value.toString(),
-            style = MaterialTheme.typography.titleMedium,
+            style = Tech.Data,
             textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(min = 32.dp),
+            modifier = Modifier.widthIn(min = 24.dp),
         )
         IconButton(
             onClick = { onChange(value + 1) },
@@ -155,48 +189,74 @@ fun Stepper(
             Icon(
                 imageVector = Icons.Default.Add,
                 contentDescription = stringResource(R.string.action_copies_inc),
+                modifier = Modifier.size(20.dp),
             )
         }
     }
 }
 
 @Composable
-fun StatusChip(
+fun PrinterChip(
     printerName: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val connected = !printerName.isNullOrBlank()
+    val selected = !printerName.isNullOrBlank()
     val statusDescription = stringResource(
-        if (connected) R.string.printer_connected else R.string.printer_none
+        if (selected) R.string.printer_connected else R.string.printer_none
     )
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.heightIn(min = 48.dp),
+        shape = CircleShape,
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .widthIn(max = 180.dp),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            androidx.compose.foundation.layout.Box(
+            Box(
                 modifier = Modifier
                     .size(8.dp)
                     .clip(CircleShape)
                     .background(
-                        if (connected) successColor() else MaterialTheme.colorScheme.onSurfaceVariant
+                        if (selected) successColor() else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     .clearAndSetSemantics { contentDescription = statusDescription },
             )
             Text(
-                text = if (connected) printerName.orEmpty() else stringResource(R.string.printer_none),
-                style = MaterialTheme.typography.bodySmall,
+                text = if (selected) printerName.orEmpty() else stringResource(R.string.printer_none),
+                style = Tech.Small,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+fun LineButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        border = BorderStroke(
+            1.dp,
+            if (enabled) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        modifier = modifier.heightIn(min = 48.dp),
+    ) {
+        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -207,51 +267,94 @@ fun ActionBar(
     onPrint: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+    Column(modifier = modifier.fillMaxWidth()) {
+        DashedDivider()
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = count.toString(),
-                        style = MaterialTheme.typography.headlineLarge,
-                    )
-                    Text(
-                        text = stringResource(R.string.label_ready_suffix),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(bottom = 6.dp),
-                    )
-                }
-                val source = remember { MutableInteractionSource() }
-                Button(
-                    onClick = onPrint,
-                    enabled = enabled,
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 28.dp),
-                    interactionSource = source,
-                    modifier = Modifier
-                        .heightIn(min = 56.dp)
-                        .pressScale(source, enabled),
-                ) {
-                    Text(stringResource(R.string.action_print))
-                }
+                Text(
+                    text = count.toString(),
+                    style = Tech.Number,
+                )
+                Text(
+                    text = stringResource(R.string.label_unit),
+                    style = Tech.Small,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
+            val source = remember { MutableInteractionSource() }
+            Button(
+                onClick = onPrint,
+                enabled = enabled,
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 24.dp),
+                interactionSource = source,
+                modifier = Modifier
+                    .heightIn(min = 52.dp)
+                    .pressScale(source, enabled),
+            ) {
+                Text(stringResource(R.string.action_print))
             }
         }
     }
+}
+
+@Composable
+fun PrinterPickerDialog(
+    printers: List<PrinterOption>,
+    selectedAddress: String,
+    onSelect: (PrinterOption) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.printer_pick)) },
+        text = {
+            if (printers.isEmpty()) {
+                Text(stringResource(R.string.printer_empty))
+            } else {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    printers.forEach { option ->
+                        val selected = option.address == selectedAddress
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.RadioButton,
+                                    onClick = { onSelect(option) },
+                                )
+                                .heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Column(modifier = Modifier.padding(start = 8.dp)) {
+                                Text(text = option.name, style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    text = option.address,
+                                    style = Tech.Small,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_close))
+            }
+        },
+    )
 }
 
 @Composable

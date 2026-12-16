@@ -388,52 +388,19 @@ fun SettingsScreen(
     }
 
     if (picking) {
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            title = { Text(stringResource(R.string.printer_pick)) },
-            text = {
-                if (model.pairedPrinters.isEmpty()) {
-                    Text(stringResource(R.string.printer_empty))
-                } else {
-                    Column {
-                        model.pairedPrinters.forEach { option ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .selectable(
-                                        selected = option.address == settings.printerAddress,
-                                        role = Role.RadioButton,
-                                        onClick = {
-                                            model.updateSettings(
-                                                settings.copy(
-                                                    printerName = option.name,
-                                                    printerAddress = option.address,
-                                                )
-                                            )
-                                            picking = false
-                                        },
-                                    )
-                                    .heightIn(min = 48.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(
-                                    selected = option.address == settings.printerAddress,
-                                    onClick = null,
-                                )
-                                Text(
-                                    text = "${option.name} (${option.address})",
-                                    modifier = Modifier.padding(start = 8.dp),
-                                )
-                            }
-                        }
-                    }
-                }
+        PrinterPickerDialog(
+            printers = model.pairedPrinters,
+            selectedAddress = settings.printerAddress,
+            onSelect = { option ->
+                model.updateSettings(
+                    settings.copy(
+                        printerName = option.name,
+                        printerAddress = option.address,
+                    )
+                )
+                picking = false
             },
-            confirmButton = {
-                TextButton(onClick = { picking = false }) {
-                    Text(stringResource(R.string.action_close))
-                }
-            },
+            onDismiss = { picking = false },
         )
     }
 }

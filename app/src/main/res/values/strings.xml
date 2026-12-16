@@ -16,6 +16,10 @@
     <string name="action_copies_inc">Tambah salinan</string>
     <string name="action_toggle_section">Tampilkan atau sembunyikan %1$s</string>
     <string name="label_ready_suffix">label siap cetak</string>
+    <string name="label_unit">label</string>
+    <string name="file_pages_short">%1$d hlm</string>
+    <string name="file_empty">Belum ada PDF</string>
+    <string name="file_thumbnail">Pratinjau %1$s</string>
     <string name="printer_connected">Terhubung</string>
     <string name="action_delete_file">Hapus file</string>
     <string name="action_close">Tutup</string>

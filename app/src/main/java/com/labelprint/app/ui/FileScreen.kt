@@ -71,7 +71,7 @@ fun FileScreen(model: AppViewModel, onPrint: () -> Unit, onOpenSettings: () -> U
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f),
             )
-            StatusChip(
+            PrinterChip(
                 printerName = settings.printerName.takeIf { it.isNotBlank() },
                 onClick = onOpenSettings,
             )

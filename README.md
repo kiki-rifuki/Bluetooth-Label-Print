@@ -39,9 +39,6 @@
 <h2>Unduh</h2>
 <p>APK rilis ada di halaman <a href="../../releases/latest">Releases</a>. Butuh Android 8.0 (API 26) atau lebih baru.</p>
 
-<h2>Build</h2>
-<p>Tidak ada build lokal: semua lewat GitHub Actions dengan JDK 17. Push ke <code>main</code> menjalankan <code>assembleDebug</code>, <code>assembleRelease</code>, dan unit test, lalu mengunggah debug APK dan membuat pre-release. Rilis stabil ditandatangani dengan keystore dari secret <code>KEYSTORE_BASE64</code> dan <code>KEYSTORE_PASSWORD</code>; tanpa secret itu build memakai debug key.</p>
-
 <h2>Struktur</h2>
 <table>
   <tbody>

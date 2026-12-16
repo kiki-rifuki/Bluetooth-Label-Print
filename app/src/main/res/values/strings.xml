@@ -63,6 +63,7 @@
     <string name="print_progress">Mencetak label %1$d dari %2$d</string>
     <string name="print_success">Selesai. %1$d label terkirim.</string>
     <string name="print_failed">Gagal: %1$s</string>
+    <string name="print_log">Log</string>
 
     <string name="error_range">Harus %1$d sampai %2$d</string>
     <string name="error_no_files">Pilih PDF dulu.</string>

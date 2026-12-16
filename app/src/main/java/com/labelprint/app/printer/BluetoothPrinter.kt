@@ -47,7 +47,7 @@ object BluetoothPrinter {
     }
 
     private fun connect(device: BluetoothDevice): BluetoothSocket {
-        var last: Throwable? = null
+        val failures = mutableListOf<String>()
         for (insecure in listOf(true, false)) {
             var socket: BluetoothSocket? = null
             try {
@@ -59,19 +59,19 @@ object BluetoothPrinter {
                 socket.connect()
                 return socket
             } catch (e: IOException) {
-                last = e
+                failures += "${if (insecure) "insecure" else "secure"} ${e::class.java.simpleName}: ${e.message}"
             } finally {
                 if (socket?.isConnected != true) runCatching { socket?.close() }
             }
         }
-        throw IOException(failure(device, last))
-    }
-
-    private fun failure(device: BluetoothDevice, last: Throwable?): String = buildString {
-        append(last?.message ?: "koneksi gagal")
-        append(" | tipe=").append(device.type)
-        append(" bond=").append(device.bondState)
-        append(" spp=").append(device.uuids?.any { it.uuid == SPP_UUID } ?: "tidak diketahui")
+        throw IOException(
+            buildString {
+                append(failures.joinToString("; "))
+                append(" | tipe=").append(device.type)
+                append(" bond=").append(device.bondState)
+                append(" spp=").append(device.uuids?.any { it.uuid == SPP_UUID } ?: "tidak diketahui")
+            }
+        )
     }
 
     private fun adapter(context: Context): BluetoothAdapter? =

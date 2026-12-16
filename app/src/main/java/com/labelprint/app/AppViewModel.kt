@@ -52,6 +52,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var preview by mutableStateOf<Bitmap?>(null)
         private set
 
+    var printLog by mutableStateOf("")
+        private set
+
     val files = mutableStateListOf<PdfFileItem>()
 
     private var nextId = 0L
@@ -150,6 +153,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val batch = files.toList()
         val planned = batch.sumOf { it.pageCount } * current.cellCount
         printState = PrintState.Running(0, planned)
+        val log = StringBuilder()
+        log.append("printer: ").append(current.printerName)
+            .append(" (").append(current.printerAddress).append(")\n")
+        log.append("label: ").append(current.labelWidthMm).append(" x ")
+            .append(current.labelHeightMm).append(" mm, grid ")
+            .append(current.gridCols).append(" x ").append(current.gridRows).append("\n")
+        printLog = ""
 
         viewModelScope.launch {
             val result = runCatching {
@@ -157,6 +167,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     var printed = 0
                     var total = planned
                     BluetoothPrinter.send(getApplication<Application>(), current.printerAddress) { stream ->
+                        log.append("koneksi: ok\n")
                         BluetoothPrinter.write(stream, Tspl.header(current).toByteArray(Charsets.US_ASCII))
                         val width = current.labelWidthDots
                         val height = current.labelHeightDots
@@ -204,6 +215,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 onSuccess = { PrintState.Success(it) },
                 onFailure = { PrintState.Failed(describe(it)) },
             )
+            result.fold(
+                onSuccess = { log.append("selesai: ").append(it).append(" label\n") },
+                onFailure = { log.append("gagal: ").append(it.stackTraceToString()) },
+            )
+            printLog = log.toString()
         }
     }
 

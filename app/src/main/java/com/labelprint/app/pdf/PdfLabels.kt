@@ -41,6 +41,24 @@ object PdfLabels {
         }
     }
 
+    fun cells(pageWidth: Int, pageHeight: Int, settings: PrinterSettings): List<Box> {
+        val left = settings.cropLeftMm * PrinterSettings.DOTS_PER_MM
+        val top = settings.cropTopMm * PrinterSettings.DOTS_PER_MM
+        val right = settings.cropRightMm * PrinterSettings.DOTS_PER_MM
+        val bottom = settings.cropBottomMm * PrinterSettings.DOTS_PER_MM
+        return Raster.cells(
+            pageWidth = pageWidth,
+            pageHeight = pageHeight,
+            cols = settings.gridCols,
+            rows = settings.gridRows,
+            marginPx = settings.cropMarginMm * PrinterSettings.DOTS_PER_MM,
+            spacingPx = settings.cropSpacingMm * PrinterSettings.DOTS_PER_MM,
+        ).map { cell ->
+            if (cell.width - left - right < 1 || cell.height - top - bottom < 1) throw CropTooBig()
+            Raster.inset(cell, left, top, right, bottom)
+        }
+    }
+
     fun labelPixels(page: Bitmap, cell: Box, settings: PrinterSettings): IntArray {
         val width = settings.labelWidthDots
         val height = settings.labelHeightDots
@@ -100,3 +118,5 @@ object PdfLabels {
         return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     }
 }
+
+class CropTooBig : IllegalArgumentException()

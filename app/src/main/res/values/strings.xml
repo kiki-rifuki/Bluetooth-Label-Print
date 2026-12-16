@@ -9,15 +9,16 @@
     <string name="action_menu_open">Buka menu</string>
     <string name="action_menu_close">Tutup menu</string>
     <string name="action_undo">Urungkan</string>
+    <string name="action_retry">Coba lagi</string>
     <string name="file_deleted">File dihapus</string>
     <string name="printing_progress">Mencetak %1$d dari %2$d</string>
     <string name="label_total">%1$d label</string>
     <string name="action_copies_dec">Kurangi salinan</string>
     <string name="action_copies_inc">Tambah salinan</string>
-    <string name="file_pages_short">%1$d hlm</string>
-    <string name="file_empty">Belum ada PDF. Tekan + untuk menambah.</string>
+    <string name="file_empty">Belum ada PDF</string>
     <string name="file_thumbnail">Pratinjau %1$s</string>
     <string name="printer_connected">Terhubung</string>
+    <string name="printer_not_connected">Printer belum tersambung</string>
     <string name="action_delete_file">Hapus file</string>
     <string name="action_close">Tutup</string>
 
@@ -47,7 +48,7 @@
     <string name="settings_section_bitmap">Bitmap</string>
     <string name="settings_bitmap_mode">Mode bitmap</string>
     <string name="settings_mode_threshold">Threshold</string>
-    <string name="settings_mode_dither">Dither (Floyd-Steinberg)</string>
+    <string name="settings_mode_dither">Dither</string>
     <string name="settings_threshold">Nilai threshold</string>
     <string name="settings_invert">Invert</string>
     <string name="settings_rotation">Rotasi</string>

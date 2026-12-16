@@ -9,27 +9,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -39,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,11 +65,11 @@ fun SettingsSheet(
                 .navigationBarsPadding()
                 .imePadding()
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.action_settings),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineSmall,
             )
 
             SectionTitle(stringResource(R.string.settings_section_preview))
@@ -188,7 +181,7 @@ fun SettingsSheet(
                     modifier = Modifier.weight(1f),
                 )
             }
-            SwitchRow(
+            SettingSwitch(
                 label = stringResource(R.string.settings_skip_empty),
                 checked = settings.skipEmpty,
                 onCheckedChange = { model.updateSettings(settings.copy(skipEmpty = it)) },
@@ -204,9 +197,8 @@ fun SettingsSheet(
                 selected = settings.bitmapMode,
                 onSelect = { model.updateSettings(settings.copy(bitmapMode = it)) },
             )
-            val thresholdLabel = stringResource(R.string.settings_threshold)
             Text(
-                text = thresholdLabel,
+                text = stringResource(R.string.settings_threshold),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Row(
@@ -228,7 +220,7 @@ fun SettingsSheet(
                     modifier = Modifier.widthIn(min = 32.dp),
                 )
             }
-            SwitchRow(
+            SettingSwitch(
                 label = stringResource(R.string.settings_invert),
                 checked = settings.invert,
                 onCheckedChange = { model.updateSettings(settings.copy(invert = it)) },
@@ -307,7 +299,7 @@ fun SettingsSheet(
                         )
                     }
                 }
-                OutlinedButton(onClick = onPickPrinter) {
+                FilledTonalButton(onClick = onPickPrinter) {
                     Text(stringResource(R.string.action_choose_printer))
                 }
             }
@@ -323,7 +315,7 @@ private fun Preview(model: AppViewModel) {
             .fillMaxWidth()
             .height(180.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
     ) {
         if (bitmap == null) {
@@ -356,42 +348,8 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 8.dp),
+        modifier = Modifier.padding(top = 12.dp),
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun <T> Segmented(
-    options: List<Pair<T, String>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-) {
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                modifier = Modifier.heightIn(min = 48.dp),
-                label = { Text(label, maxLines = 1) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .heightIn(min = 48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
-    }
 }
 
 @Composable

@@ -16,7 +16,7 @@ import com.labelprint.app.data.PrinterOption
 import com.labelprint.app.data.PrinterSettings
 import com.labelprint.app.data.SettingsStore
 import com.labelprint.app.data.labelCount
-import com.labelprint.app.pdf.Box
+import com.labelprint.app.pdf.CropTooBig
 import com.labelprint.app.pdf.PdfLabels
 import com.labelprint.app.pdf.Raster
 import com.labelprint.app.printer.BluetoothPrinter
@@ -31,7 +31,7 @@ sealed interface PrintState {
     data object Idle : PrintState
     data class Running(val done: Int, val total: Int) : PrintState
     data class Success(val labels: Int) : PrintState
-    data class Failed(val message: String) : PrintState
+    data class Failed(val message: String, val printed: Int) : PrintState
 }
 
 private class PrintCancelled : Exception()
@@ -139,7 +139,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             preview = withContext(Dispatchers.IO) {
                 runCatching {
                     val page = renderPreviewPage(uri) ?: return@runCatching null
-                    val cell = pageCells(page, current).firstOrNull() ?: return@runCatching null
+                    val cell = PdfLabels.cells(page.width, page.height, current).firstOrNull()
+                        ?: return@runCatching null
                     val bytes = PdfLabels.labelBytes(page, cell, current)
                     PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
                 }.getOrNull()
@@ -161,28 +162,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun print() {
+    fun print(startAt: Int = 0) {
         if (printState is PrintState.Running) return
         if (files.isEmpty()) {
-            printState = PrintState.Failed(getString(R.string.error_no_files))
+            printState = PrintState.Failed(getString(R.string.error_no_files), 0)
             return
         }
         if (settings.printerAddress.isBlank()) {
-            printState = PrintState.Failed(getString(R.string.error_no_printer))
+            printState = PrintState.Failed(getString(R.string.error_no_printer), 0)
             return
         }
 
         val current = settings
         val batch = files.toList()
         val planned = labelCount(batch, current)
-        printState = PrintState.Running(0, planned)
+        val from = startAt.coerceIn(0, planned)
+        printState = PrintState.Running(from, planned)
         cancelRequested = false
 
         viewModelScope.launch {
+            var processed = 0
             val result = runCatching {
                 withContext(Dispatchers.IO) {
-                    var printed = 0
-                    var total = planned
+                    var sent = 0
                     BluetoothPrinter.send(getApplication<Application>(), current.printerAddress) { stream ->
                         BluetoothPrinter.write(stream, Tspl.header(current).toByteArray(Charsets.US_ASCII))
                         val width = current.labelWidthDots
@@ -195,12 +197,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                 for (index in 0 until renderer.pageCount) {
                                     val page = PdfLabels.renderPage(renderer, index)
                                     try {
-                                        for (cell in pageCells(page, current)) {
+                                        for (cell in PdfLabels.cells(page.width, page.height, current)) {
                                             if (cancelRequested) throw PrintCancelled()
+                                            val units = file.copies
+                                            if (processed + units <= from) {
+                                                processed += units
+                                                continue
+                                            }
                                             val pixels = PdfLabels.labelPixels(page, cell, current)
                                             if (current.skipEmpty && Raster.blank(pixels, current.threshold)) {
-                                                total -= file.copies
-                                                printState = PrintState.Running(printed, total)
+                                                processed += units
+                                                printState = PrintState.Running(processed, planned)
                                                 continue
                                             }
                                             val data = Raster.pack(
@@ -213,10 +220,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                             )
                                             BluetoothPrinter.write(
                                                 stream,
-                                                Tspl.label(width, height, data, file.copies),
+                                                Tspl.label(width, height, data, units),
                                             )
-                                            printed += file.copies
-                                            printState = PrintState.Running(printed, total)
+                                            sent += units
+                                            processed += units
+                                            printState = PrintState.Running(processed, planned)
                                         }
                                     } finally {
                                         page.recycle()
@@ -225,13 +233,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             }
                         }
                     }
-                    printed
+                    sent
                 }
             }
             printState = result.fold(
                 onSuccess = { PrintState.Success(it) },
                 onFailure = {
-                    if (it is PrintCancelled) PrintState.Idle else PrintState.Failed(describe(it))
+                    if (it is PrintCancelled) {
+                        PrintState.Idle
+                    } else {
+                        PrintState.Failed(describe(it), processed)
+                    }
                 },
             )
         }
@@ -239,26 +251,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun cancelPrint() {
         cancelRequested = true
-    }
-
-    private fun pageCells(page: Bitmap, value: PrinterSettings): List<Box> {
-        val left = value.cropLeftMm * PrinterSettings.DOTS_PER_MM
-        val top = value.cropTopMm * PrinterSettings.DOTS_PER_MM
-        val right = value.cropRightMm * PrinterSettings.DOTS_PER_MM
-        val bottom = value.cropBottomMm * PrinterSettings.DOTS_PER_MM
-        return Raster.cells(
-            pageWidth = page.width,
-            pageHeight = page.height,
-            cols = value.gridCols,
-            rows = value.gridRows,
-            marginPx = value.cropMarginMm * PrinterSettings.DOTS_PER_MM,
-            spacingPx = value.cropSpacingMm * PrinterSettings.DOTS_PER_MM,
-        ).map { cell ->
-            if (cell.width - left - right < 1 || cell.height - top - bottom < 1) {
-                throw IllegalArgumentException(getString(R.string.error_crop_too_big))
-            }
-            Raster.inset(cell, left, top, right, bottom)
-        }
     }
 
     private fun displayName(uri: Uri): String {
@@ -273,12 +265,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return uri.lastPathSegment.orEmpty()
     }
 
-    private fun describe(error: Throwable): String =
-        if (error is SecurityException) {
-            getString(R.string.error_bluetooth)
-        } else {
-            error.message ?: getString(R.string.error_bluetooth)
-        }
+    private fun describe(error: Throwable): String = when (error) {
+        is CropTooBig -> getString(R.string.error_crop_too_big)
+        is SecurityException -> getString(R.string.error_bluetooth)
+        else -> error.message ?: getString(R.string.error_bluetooth)
+    }
 
     private fun getString(id: Int): String = getApplication<Application>().getString(id)
 }

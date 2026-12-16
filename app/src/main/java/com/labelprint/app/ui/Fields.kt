@@ -2,8 +2,10 @@ package com.labelprint.app.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,8 +28,19 @@ fun NumberField(
     var text by rememberSaveable { mutableStateOf(value.toString()) }
     val parsed = text.toIntOrNull()
     val valid = parsed != null && parsed in range
+    val container = MaterialTheme.colorScheme.surfaceContainer
+    val colors = TextFieldDefaults.colors(
+        focusedContainerColor = container,
+        unfocusedContainerColor = container,
+        disabledContainerColor = container,
+        errorContainerColor = container,
+        focusedIndicatorColor = container,
+        unfocusedIndicatorColor = container,
+        disabledIndicatorColor = container,
+        errorIndicatorColor = container,
+    )
 
-    OutlinedTextField(
+    TextField(
         value = text,
         onValueChange = { input ->
             text = input
@@ -42,6 +55,8 @@ fun NumberField(
         },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
+        shape = MaterialTheme.shapes.small,
+        colors = colors,
         modifier = modifier.fillMaxWidth(),
     )
 }

@@ -12,22 +12,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -56,13 +53,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.AppViewModel
@@ -105,18 +100,10 @@ fun App(model: AppViewModel) {
     val running = model.printState as? PrintState.Running
 
     LaunchedEffect(model.printState) {
-        when (val state = model.printState) {
-            is PrintState.Failed -> {
-                snackbar.showSnackbar(state.message)
-                model.consumePrintMessage()
-            }
-
-            is PrintState.Success -> {
-                snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
-                model.consumePrintMessage()
-            }
-
-            else -> Unit
+        val state = model.printState
+        if (state is PrintState.Success) {
+            snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
+            model.consumePrintMessage()
         }
     }
     LaunchedEffect(model.fileError) {
@@ -140,105 +127,117 @@ fun App(model: AppViewModel) {
         }
     }
 
+    val reason = when {
+        !printerSelected -> stringResource(R.string.printer_not_connected)
+        labels == 0 -> stringResource(R.string.file_empty)
+        else -> null
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
                 actions = {
-                    AssistChip(
+                    PrinterChip(
+                        name = if (settings.printerName.isBlank()) {
+                            stringResource(R.string.printer_none)
+                        } else {
+                            settings.printerName
+                        },
+                        connected = printerSelected,
                         onClick = { settingsOpen = true },
-                        label = {
-                            Text(
-                                text = if (settings.printerName.isBlank()) {
-                                    stringResource(R.string.printer_none)
-                                } else {
-                                    settings.printerName
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        leadingIcon = {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (printerSelected) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.error
-                                        }
-                                    ),
-                            )
-                        },
-                        colors = AssistChipDefaults.assistChipColors(
-                            labelColor = if (printerSelected) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.error
-                            },
-                            leadingIconContentColor = if (printerSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.error
-                            },
-                        ),
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .widthIn(max = 220.dp),
+                        modifier = Modifier.padding(end = 16.dp),
                     )
                 },
             )
         },
         bottomBar = {
-            Column {
-                if (running != null) {
-                    LinearProgressIndicator(
-                        progress = {
-                            if (running.total <= 0) 0f else running.done.toFloat() / running.total
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.printing_progress,
-                            running.done,
-                            running.total,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                    TextButton(
-                        onClick = model::cancelPrint,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) {
-                        Text(stringResource(R.string.action_stop))
+            Surface(color = MaterialTheme.colorScheme.surface) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    when (val state = model.printState) {
+                        is PrintState.Running -> {
+                            LinearProgressIndicator(
+                                progress = {
+                                    if (state.total <= 0) {
+                                        0f
+                                    } else {
+                                        state.done.toFloat() / state.total
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.printing_progress,
+                                        state.done,
+                                        state.total,
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = model::cancelPrint) {
+                                    Text(stringResource(R.string.action_stop))
+                                }
+                            }
+                        }
+
+                        is PrintState.Failed -> {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = state.message,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(
+                                    onClick = {
+                                        if (ensureBluetooth()) model.print(state.printed)
+                                    },
+                                ) {
+                                    Text(stringResource(R.string.action_retry))
+                                }
+                            }
+                        }
+
+                        else -> reason?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                }
-                BottomAppBar {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Text(
                             text = stringResource(R.string.label_total, labels),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Button(
-                            onClick = { if (ensureBluetooth()) model.print() },
+                            onClick = {
+                                val resume = (model.printState as? PrintState.Failed)?.printed ?: 0
+                                if (ensureBluetooth()) model.print(resume)
+                            },
                             enabled = printerSelected && labels > 0 && running == null,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),
                         ) {
                             Text(stringResource(R.string.action_print))
                         }
@@ -292,18 +291,24 @@ fun App(model: AppViewModel) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (model.files.isEmpty()) {
-            EmptyState(modifier = Modifier.padding(padding))
+            EmptyState(
+                onAdd = { picker.launch(arrayOf("application/pdf")) },
+                modifier = Modifier.padding(padding),
+            )
         } else {
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 itemsIndexed(model.files, key = { _, file -> file.id }) { index, file ->
                     FileCard(
                         file = file,
+                        settings = settings,
                         onCopies = { model.updateCopies(file.id, it) },
                         onDelete = { deleteFile(index, file) },
                     )
@@ -343,7 +348,10 @@ fun App(model: AppViewModel) {
 }
 
 @Composable
-private fun EmptyState(modifier: Modifier = Modifier) {
+private fun EmptyState(
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -351,96 +359,77 @@ private fun EmptyState(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_description),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp),
-        )
         Text(
             text = stringResource(R.string.file_empty),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
         )
+        Button(
+            onClick = onAdd,
+            modifier = Modifier.padding(top = 24.dp),
+        ) {
+            Text(stringResource(R.string.action_add_pdf))
+        }
     }
 }
 
 @Composable
 private fun FileCard(
     file: PdfFileItem,
+    settings: PrinterSettings,
     onCopies: (Int) -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
     ) {
-        Row(modifier = Modifier.padding(12.dp)) {
-            Thumbnail(file = file)
-            Column(
+        Column(modifier = Modifier.padding(12.dp)) {
+            Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp),
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .background(
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.shapes.small,
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Text(
-                        text = file.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.action_delete_file),
-                        )
-                    }
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = stringResource(R.string.file_pages_short, file.pageCount),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Stepper(
-                        value = file.copies,
-                        range = PrinterSettings.COPIES_RANGE,
-                        onChange = onCopies,
+                val thumbnail = rememberLabelThumbnail(file.uri, settings)
+                if (thumbnail != null) {
+                    Image(
+                        bitmap = thumbnail,
+                        contentDescription = stringResource(R.string.file_thumbnail, file.name),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun Thumbnail(file: PdfFileItem) {
-    val bitmap = rememberPdfThumbnail(file.uri)
-    val description = stringResource(R.string.file_thumbnail, file.name)
-    Card(
-        modifier = Modifier
-            .size(width = 48.dp, height = 72.dp)
-            .semantics { contentDescription = description },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        if (bitmap == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            )
-        } else {
-            Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = file.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.action_delete_file),
+                    )
+                }
+            }
+            Stepper(
+                value = file.copies,
+                range = PrinterSettings.COPIES_RANGE,
+                onChange = onCopies,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }
     }

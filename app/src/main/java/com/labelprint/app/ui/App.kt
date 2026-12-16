@@ -101,7 +101,13 @@ fun App(model: AppViewModel) {
                     expanded = SettingsSection.entries.firstOrNull { it.name == expandedSection },
                     onExpand = { expandedSection = it?.name.orEmpty() },
                 )
-                Screen.Print -> PrintScreen(model)
+                Screen.Print -> PrintScreen(
+                    model = model,
+                    onOpenSettings = {
+                        expandedSection = SettingsSection.Printer.name
+                        screenName = Screen.Settings.name
+                    },
+                )
             }
         }
     }

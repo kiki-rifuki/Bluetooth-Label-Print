@@ -75,6 +75,13 @@
     <string name="print_progress">Mencetak label %1$d dari %2$d</string>
     <string name="print_success">Selesai. %1$d label terkirim.</string>
     <string name="print_failed">Gagal: %1$s</string>
+    <string name="print_summary_title">Ringkasan</string>
+    <string name="print_no_printer">Printer belum dipilih. Pilih printer dulu sebelum mencetak.</string>
+    <string name="print_in_progress">Mencetak label</string>
+    <string name="print_done_title">Selesai</string>
+    <string name="print_sent">%1$d label terkirim</string>
+    <string name="print_failed_title">Gagal</string>
+    <string name="action_retry">Coba lagi</string>
     <string name="print_log">Log</string>
 
     <string name="error_range">Harus %1$d sampai %2$d</string>

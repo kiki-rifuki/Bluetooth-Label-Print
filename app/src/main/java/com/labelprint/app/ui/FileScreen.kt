@@ -48,7 +48,7 @@ import com.labelprint.app.data.PdfFileItem
 import com.labelprint.app.data.PrinterSettings
 
 @Composable
-fun FileScreen(model: AppViewModel, onPrint: () -> Unit, onOpenSettings: () -> Unit) {
+fun FileScreen(model: AppViewModel, onPrint: () -> Unit) {
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris -> model.addFiles(uris) }
@@ -59,23 +59,6 @@ fun FileScreen(model: AppViewModel, onPrint: () -> Unit, onOpenSettings: () -> U
     val pickLabel = stringResource(R.string.file_pick_pdf)
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f),
-            )
-            PrinterChip(
-                printerName = settings.printerName.takeIf { it.isNotBlank() },
-                onClick = onOpenSettings,
-            )
-        }
         if (model.files.isEmpty()) {
             Box(
                 modifier = Modifier

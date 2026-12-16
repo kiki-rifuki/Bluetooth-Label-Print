@@ -6,11 +6,6 @@ data class LabelItem(
     val copies: Int,
 )
 
-enum class CutMode {
-    PerLabel,
-    PerBatch,
-}
-
 data class PrinterSettings(
     val labelWidthMm: Int = 50,
     val labelHeightMm: Int = 40,
@@ -19,7 +14,6 @@ data class PrinterSettings(
     val marginYMm: Int = 2,
     val density: Int = 8,
     val speed: Int = 3,
-    val cutMode: CutMode = CutMode.PerBatch,
     val printerName: String = "",
     val printerAddress: String = "",
 ) {

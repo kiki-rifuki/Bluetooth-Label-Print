@@ -16,9 +16,6 @@ class SettingsStore(context: Context) {
             marginYMm = prefs.getInt("marginY", defaults.marginYMm),
             density = prefs.getInt("density", defaults.density),
             speed = prefs.getInt("speed", defaults.speed),
-            cutMode = runCatching {
-                CutMode.valueOf(prefs.getString("cutMode", defaults.cutMode.name).orEmpty())
-            }.getOrDefault(defaults.cutMode),
             printerName = prefs.getString("printerName", "").orEmpty(),
             printerAddress = prefs.getString("printerAddress", "").orEmpty(),
         ).validated()
@@ -33,7 +30,6 @@ class SettingsStore(context: Context) {
             .putInt("marginY", settings.marginYMm)
             .putInt("density", settings.density)
             .putInt("speed", settings.speed)
-            .putString("cutMode", settings.cutMode.name)
             .putString("printerName", settings.printerName)
             .putString("printerAddress", settings.printerAddress)
             .apply()

@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -28,7 +27,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.AppViewModel
 import com.labelprint.app.R
-import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.PrinterSettings
 
 @Composable
@@ -102,30 +100,6 @@ fun SettingsScreen(model: AppViewModel) {
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(settings.printerName.ifBlank { stringResource(R.string.printer_none) })
-            }
-        }
-
-        Text(
-            text = stringResource(R.string.settings_cut_mode),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        CutMode.entries.forEach { mode ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(
-                        selected = settings.cutMode == mode,
-                        role = Role.RadioButton,
-                        onClick = { model.updateSettings(settings.copy(cutMode = mode)) },
-                    )
-                    .heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = settings.cutMode == mode, onClick = null)
-                Text(
-                    text = cutModeLabel(mode),
-                    modifier = Modifier.padding(start = 8.dp),
-                )
             }
         }
     }

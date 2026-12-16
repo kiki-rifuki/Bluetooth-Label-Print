@@ -1,6 +1,5 @@
 package com.labelprint.app.printer
 
-import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.LabelItem
 import com.labelprint.app.data.PrinterSettings
 
@@ -14,10 +13,6 @@ object Tspl {
 
         command.line("SIZE ${settings.labelWidthMm} mm,${settings.labelHeightMm} mm")
         command.line("GAP ${settings.gapMm} mm,0 mm")
-        if (settings.cutMode == CutMode.PerBatch) {
-            // shortcut: SET CUTTER BATCH belum dicek ke manual XP-D4601B, ganti kalau potong tidak jalan
-            command.line("SET CUTTER BATCH")
-        }
         command.line("DENSITY ${settings.density}")
         command.line("SPEED ${settings.speed}")
 

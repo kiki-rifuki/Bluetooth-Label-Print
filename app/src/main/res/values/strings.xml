@@ -22,9 +22,6 @@
     <string name="settings_margin_y">Margin atas (mm)</string>
     <string name="settings_density">Density</string>
     <string name="settings_speed">Speed</string>
-    <string name="settings_cut_mode">Mode potong</string>
-    <string name="settings_cut_per_label">Potong per label</string>
-    <string name="settings_cut_per_batch">Potong per batch</string>
     <string name="settings_printer">Printer</string>
     <string name="error_range">Harus %1$d sampai %2$d</string>
 
@@ -38,7 +35,6 @@
     <string name="print_summary_gap">Gap: %1$d mm</string>
     <string name="print_summary_density">Density: %1$d</string>
     <string name="print_summary_speed">Speed: %1$d</string>
-    <string name="print_summary_cut">Mode potong: %1$s</string>
     <string name="print_summary_printer">Printer: %1$s</string>
     <string name="print_sending">Mengirim ke printer…</string>
     <string name="print_success">Selesai. %1$d label terkirim.</string>

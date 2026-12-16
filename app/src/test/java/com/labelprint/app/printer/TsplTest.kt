@@ -1,6 +1,5 @@
 package com.labelprint.app.printer
 
-import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.LabelItem
 import com.labelprint.app.data.PrinterSettings
 import org.junit.Assert.assertEquals
@@ -16,7 +15,6 @@ class TsplTest {
         marginYMm = 4,
         density = 8,
         speed = 3,
-        cutMode = CutMode.PerBatch,
     )
 
     @Test
@@ -25,8 +23,8 @@ class TsplTest {
         val header = text.lines().take(4)
         assertEquals("SIZE 50 mm,40 mm", header[0])
         assertEquals("GAP 2 mm,0 mm", header[1])
-        assertEquals("SET CUTTER BATCH", header[2])
-        assertEquals("DENSITY 8", header[3])
+        assertEquals("DENSITY 8", header[2])
+        assertEquals("SPEED 3", header[3])
     }
 
     @Test
@@ -38,10 +36,9 @@ class TsplTest {
     }
 
     @Test
-    fun `per label cut does not set batch cutter`() {
-        val text = Tspl.job(settings.copy(cutMode = CutMode.PerLabel), listOf(LabelItem(1, "A", 1)))
-            .toString(Charsets.ISO_8859_1)
-        assertEquals(false, text.contains("SET CUTTER"))
+    fun `no cut command is generated`() {
+        val text = Tspl.job(settings, listOf(LabelItem(1, "A", 2))).toString(Charsets.ISO_8859_1)
+        assertEquals(false, text.contains("CUT"))
     }
 
     @Test

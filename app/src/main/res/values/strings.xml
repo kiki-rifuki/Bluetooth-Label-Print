@@ -3,7 +3,7 @@
     <string name="app_name">Labelprint</string>
 
     <string name="screen_file">File</string>
-    <string name="screen_settings">Pengaturan</string>
+    <string name="screen_settings">Atur</string>
     <string name="screen_print">Cetak</string>
 
     <string name="file_empty">Belum ada PDF. Pilih PDF dulu.</string>

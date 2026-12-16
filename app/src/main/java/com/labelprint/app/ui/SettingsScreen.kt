@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import com.labelprint.app.AppViewModel
 import com.labelprint.app.R
 import com.labelprint.app.data.BitmapMode
-import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.PrinterSettings
 import com.labelprint.app.data.ScaleMode
 
@@ -98,14 +97,6 @@ fun SettingsScreen(model: AppViewModel) {
             range = PrinterSettings.SPEED_RANGE,
             onValueChange = { model.updateSettings(settings.copy(speed = it)) },
         )
-        Text(stringResource(R.string.settings_cut_mode))
-        CutMode.entries.forEach { mode ->
-            RadioRow(
-                selected = settings.cutMode == mode,
-                label = cutModeLabel(mode),
-                onSelect = { model.updateSettings(settings.copy(cutMode = mode)) },
-            )
-        }
 
         SectionTitle(stringResource(R.string.settings_section_crop))
         NumberField(

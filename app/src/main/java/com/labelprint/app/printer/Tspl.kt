@@ -1,6 +1,5 @@
 package com.labelprint.app.printer
 
-import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.PrinterSettings
 
 object Tspl {
@@ -11,13 +10,6 @@ object Tspl {
         line("DIRECTION 0")
         line("DENSITY ${settings.density}")
         line("SPEED ${settings.speed}")
-        line(
-            when (settings.cutMode) {
-                CutMode.PerLabel -> "SET CUTTER 1"
-                CutMode.PerBatch -> "SET CUTTER BATCH"
-                CutMode.Off -> "SET CUTTER OFF"
-            }
-        )
     }
 
     fun label(widthDots: Int, heightDots: Int, data: ByteArray, copies: Int): ByteArray {

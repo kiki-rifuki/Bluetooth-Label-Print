@@ -4,7 +4,6 @@
 Labelprint: aplikasi Android buat print label dari file PDF ke printer thermal Xprinter XP-D4601B. Biasanya PDF resi pengiriman. Fitur utama:
 - Batch cut PDF: satu halaman PDF isi beberapa resi dipotong (crop) jadi beberapa label.
 - Batch print: pilih banyak PDF, semua label hasil potong dicetak dalam satu job.
-- Potong printer otomatis per label.
 - Setelan bitmap bisa diatur.
 
 ## Identitas aplikasi
@@ -38,13 +37,12 @@ Urutan label: file berurutan, halaman berurutan, sel berurutan kiri ke kanan lal
 - Tiap file punya jumlah salinan (default 1).
 - Setelan potong PDF berlaku sama untuk semua file dalam satu batch.
 - Batch: semua label dari semua file dikirim dalam satu job.
-- Potong printer: mode per label, per batch, atau mati.
 - Semua setelan dibaca dari satu config. Jangan hardcode nilai di banyak tempat.
 - Bukan editor PDF. Jangan bikin crop bebas (drag), anotasi, atau edit halaman kecuali diminta.
 
 ## Setelan (semua disimpan di SharedPreferences)
 Label dan printer:
-- Ukuran label mm (default 100 x 150), gap mm, density 0-15, speed, mode potong printer.
+- Ukuran label mm (default 100 x 150), gap mm, density 0-15, speed.
 
 Potong PDF (crop):
 - Kolom dan baris grid (default 1 x 1, artinya tidak dipotong).
@@ -76,6 +74,7 @@ Bitmap:
 - Koneksi: belum ditentukan, jangan berhenti. Satu fungsi send(bytes) di printer/, implement Bluetooth SPP (RFCOMM) dulu. Tandai: shortcut: Bluetooth saja, tambah USB/LAN kalau Kiki minta.
 - Satu batch = satu job, satu koneksi.
 - Kirim data bitmap per potongan (chunk) sekitar 512 byte. Satu label 100 x 150 mm sekitar 120 KB.
+- Printer tanpa cutter, label sudah die-cut. Jangan kirim perintah SET CUTTER apa pun.
 
 ## Render PDF
 - Pakai android.graphics.pdf.PdfRenderer. Jangan tambah library PDF.
@@ -86,14 +85,11 @@ Bitmap:
 - Setelah crop, bitmap halaman penuh langsung dilepas, hanya sel yang diproses.
 
 ## Referensi TSPL
-- SIZE 100 mm,150 mm : ukuran label
+- SIZE 100 mm,150 mm : ukuran label, harus sama dengan label asli di printer
 - GAP 3 mm,0 mm : jarak antar label
 - DIRECTION 0 : arah cetak. Kalau hasil terbalik, ganti ke 1
 - DENSITY 8 : kegelapan, 0 sampai 15
 - SPEED 4 : kecepatan cetak
-- SET CUTTER 1 : potong setelah tiap label
-- SET CUTTER BATCH : potong sekali di akhir job
-- SET CUTTER OFF : jangan potong
 - CLS : kosongin buffer sebelum tiap label
 - BITMAP 0,0,lebar_byte,tinggi,0,data : cetak gambar 1-bit. lebar_byte = lebar dot / 8. data adalah raw bytes langsung setelah koma terakhir, per baris dari kiri ke kanan. Bit 0 = titik hitam, bit 1 = putih. Setelah data kirim \r\n.
 - PRINT 1,n : cetak 1 set dengan n salinan
@@ -106,7 +102,6 @@ GAP 3 mm,0 mm
 DIRECTION 0
 DENSITY 8
 SPEED 4
-SET CUTTER 1
 CLS
 BITMAP 0,0,100,1200,0,<data>
 PRINT 1,1
@@ -115,9 +110,7 @@ BITMAP 0,0,100,1200,0,<data>
 PRINT 1,2
 ```
 
-- Header (SIZE sampai SET CUTTER) dikirim sekali di awal job.
-- Mode potong dari config: per label = SET CUTTER 1, per batch = SET CUTTER BATCH, mati = SET CUTTER OFF.
-- Kalau printer gak punya cutter, SET CUTTER diabaikan printer, itu bukan bug kode.
+- Header (SIZE sampai SPEED) dikirim sekali di awal job.
 - Kalau butuh hal printer yang gak ada di referensi ini, jangan ngarang. Tulis sebagai shortcut dan laporin di akhir tugas.
 
 ## Struktur

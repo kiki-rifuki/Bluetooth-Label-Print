@@ -14,9 +14,6 @@ class SettingsStore(context: Context) {
             gapMm = prefs.getInt("gap", defaults.gapMm),
             density = prefs.getInt("density", defaults.density),
             speed = prefs.getInt("speed", defaults.speed),
-            cutMode = runCatching {
-                CutMode.valueOf(prefs.getString("cutMode", defaults.cutMode.name).orEmpty())
-            }.getOrDefault(defaults.cutMode),
             printerName = prefs.getString("printerName", "").orEmpty(),
             printerAddress = prefs.getString("printerAddress", "").orEmpty(),
             gridCols = prefs.getInt("gridCols", defaults.gridCols),
@@ -45,7 +42,6 @@ class SettingsStore(context: Context) {
             .putInt("gap", settings.gapMm)
             .putInt("density", settings.density)
             .putInt("speed", settings.speed)
-            .putString("cutMode", settings.cutMode.name)
             .putString("printerName", settings.printerName)
             .putString("printerAddress", settings.printerAddress)
             .putInt("gridCols", settings.gridCols)

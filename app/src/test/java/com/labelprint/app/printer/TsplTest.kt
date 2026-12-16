@@ -1,6 +1,5 @@
 package com.labelprint.app.printer
 
-import com.labelprint.app.data.CutMode
 import com.labelprint.app.data.PrinterSettings
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -14,7 +13,6 @@ class TsplTest {
         gapMm = 3,
         density = 8,
         speed = 4,
-        cutMode = CutMode.PerLabel,
     )
 
     @Test
@@ -23,19 +21,9 @@ class TsplTest {
             "GAP 3 mm,0 mm\r\n" +
             "DIRECTION 0\r\n" +
             "DENSITY 8\r\n" +
-            "SPEED 4\r\n" +
-            "SET CUTTER 1\r\n"
+            "SPEED 4\r\n"
 
         assertEquals(expected, Tspl.header(reference))
-    }
-
-    @Test
-    fun `cut mode picks the cutter command`() {
-        val perBatch = Tspl.header(reference.copy(cutMode = CutMode.PerBatch))
-        val off = Tspl.header(reference.copy(cutMode = CutMode.Off))
-
-        assertEquals(true, perBatch.endsWith("SET CUTTER BATCH\r\n"))
-        assertEquals(true, off.endsWith("SET CUTTER OFF\r\n"))
     }
 
     @Test

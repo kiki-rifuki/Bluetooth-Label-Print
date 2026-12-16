@@ -2,12 +2,6 @@ package com.labelprint.app.data
 
 import kotlin.math.abs
 
-enum class CutMode {
-    PerLabel,
-    PerBatch,
-    Off,
-}
-
 enum class BitmapMode {
     Threshold,
     Dither,
@@ -37,7 +31,6 @@ data class PrinterSettings(
     val gapMm: Int = 3,
     val density: Int = 8,
     val speed: Int = 4,
-    val cutMode: CutMode = CutMode.PerLabel,
     val printerName: String = "",
     val printerAddress: String = "",
     val gridCols: Int = 1,

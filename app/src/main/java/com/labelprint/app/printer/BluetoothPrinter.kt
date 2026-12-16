@@ -26,7 +26,7 @@ object BluetoothPrinter {
         val adapter = adapter(context) ?: throw IllegalStateException("Bluetooth tidak tersedia")
         if (!adapter.isEnabled) throw IllegalStateException("Bluetooth mati")
         val device = adapter.getRemoteDevice(address)
-        adapter.cancelDiscovery()
+        // shortcut: discovery tidak dibatalkan, tambah BLUETOOTH_SCAN kalau koneksi lambat saat app lain sedang scan
         val socket = device.createRfcommSocketToServiceRecord(SPP_UUID)
         try {
             socket.connect()

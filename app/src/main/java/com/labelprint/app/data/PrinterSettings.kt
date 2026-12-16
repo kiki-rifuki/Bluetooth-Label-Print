@@ -69,7 +69,7 @@ data class PrinterSettings(
     companion object {
         const val DOTS_PER_MM = 8
 
-        val WIDTH_RANGE = 10..108
+        val WIDTH_RANGE = 10..104
         val HEIGHT_RANGE = 10..300
         val GAP_RANGE = 0..10
         val DENSITY_RANGE = 0..15

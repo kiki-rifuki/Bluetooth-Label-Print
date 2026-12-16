@@ -113,6 +113,11 @@ PRINT 1,2
 - Header (SIZE sampai SPEED) dikirim sekali di awal job.
 - Kalau butuh hal printer yang gak ada di referensi ini, jangan ngarang. Tulis sebagai shortcut dan laporin di akhir tugas.
 
+## Sumber kebenaran printer
+- Manual resmi ada di docs/manual.txt. Baca bagian SIZE, GAP, DIRECTION, BITMAP, PRINT sebelum nulis atau ubah kode di printer/.
+- Kalau Referensi TSPL bertentangan dengan manual, manual yang benar. Perbaiki Referensi dan laporkan di akhir tugas.
+- Lebar cetak maksimal 104 mm (832 dot). Tolak ukuran label yang lebih lebar dengan pesan jelas.
+
 ## Struktur
 - app/src/main/java/com/labelprint/app: kode utama
 - ui/: layar Compose

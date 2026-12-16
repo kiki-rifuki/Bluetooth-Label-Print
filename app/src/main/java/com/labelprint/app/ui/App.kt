@@ -157,6 +157,11 @@ fun App(model: AppViewModel) {
                         model = model,
                         expanded = SettingsSection.entries.firstOrNull { it.name == expandedSection },
                         onExpand = { expandedSection = it?.name.orEmpty() },
+                        onPickPrinter = {
+                            pendingPrint = false
+                            model.refreshPrinters()
+                            pickingPrinter = true
+                        },
                     )
                 }
             }

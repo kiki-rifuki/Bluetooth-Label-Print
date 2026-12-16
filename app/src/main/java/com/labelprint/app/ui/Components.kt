@@ -120,7 +120,7 @@ fun SectionCard(
             Text(
                 text = title.uppercase(),
                 style = Tech.Section,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             if (summary.isNotBlank()) {

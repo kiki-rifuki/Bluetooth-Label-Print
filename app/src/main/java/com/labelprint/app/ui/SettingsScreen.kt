@@ -16,17 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -34,13 +29,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,9 +69,9 @@ fun SettingsScreen(
     model: AppViewModel,
     expanded: SettingsSection?,
     onExpand: (SettingsSection?) -> Unit,
+    onPickPrinter: () -> Unit,
 ) {
     val settings = model.settings
-    var picking by rememberSaveable { mutableStateOf(false) }
     val rendering by produceState(initialValue = false, key1 = settings) {
         if (model.files.isEmpty()) {
             value = false
@@ -101,8 +92,21 @@ fun SettingsScreen(
                 settings = settings,
                 maxPaneHeight = previewMax,
             )
+            Text(
+                text = stringResource(
+                    R.string.preview_caption,
+                    settings.labelWidthMm,
+                    settings.labelHeightMm,
+                    settings.cellCount,
+                ),
+                style = Tech.Small,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             if (rendering) {
                 LinearProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outline,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(2.dp),
@@ -112,21 +116,22 @@ fun SettingsScreen(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SectionCard(
                     title = stringResource(R.string.settings_section_label),
-                    summary = "${settings.labelWidthMm} x ${settings.labelHeightMm}",
+                    summary = stringResource(
+                        R.string.size_summary,
+                        settings.labelWidthMm,
+                        settings.labelHeightMm,
+                    ),
                     expanded = expanded == SettingsSection.Label,
                     onToggle = {
                         onExpand(if (expanded == SettingsSection.Label) null else SettingsSection.Label)
                     },
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField(
                             label = stringResource(R.string.settings_width),
                             value = settings.labelWidthMm,
@@ -142,10 +147,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField(
                             label = stringResource(R.string.settings_gap),
                             value = settings.gapMm,
@@ -172,16 +174,13 @@ fun SettingsScreen(
 
                 SectionCard(
                     title = stringResource(R.string.settings_section_crop),
-                    summary = "${settings.gridCols} x ${settings.gridRows}",
+                    summary = stringResource(R.string.grid_summary, settings.gridCols, settings.gridRows),
                     expanded = expanded == SettingsSection.Crop,
                     onToggle = {
                         onExpand(if (expanded == SettingsSection.Crop) null else SettingsSection.Crop)
                     },
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField(
                             label = stringResource(R.string.settings_grid_cols),
                             value = settings.gridCols,
@@ -197,10 +196,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField(
                             label = stringResource(R.string.settings_margin_mm),
                             value = settings.cropMarginMm,
@@ -216,10 +212,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField(
                             label = stringResource(R.string.settings_crop_top),
                             value = settings.cropTopMm,
@@ -235,10 +228,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField(
                             label = stringResource(R.string.settings_crop_left),
                             value = settings.cropLeftMm,
@@ -269,13 +259,13 @@ fun SettingsScreen(
                         onExpand(if (expanded == SettingsSection.Bitmap) null else SettingsSection.Bitmap)
                     },
                 ) {
-                    SectionLabel(stringResource(R.string.settings_bitmap_mode))
+                    SubLabel(stringResource(R.string.settings_bitmap_mode))
                     Segmented(
                         options = BitmapMode.entries.map { it to bitmapModeLabel(it) },
                         selected = settings.bitmapMode,
                         onSelect = { model.updateSettings(settings.copy(bitmapMode = it)) },
                     )
-                    SectionLabel(stringResource(R.string.settings_threshold))
+                    SubLabel(stringResource(R.string.settings_threshold))
                     val thresholdLabel = stringResource(R.string.settings_threshold)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -293,9 +283,9 @@ fun SettingsScreen(
                         )
                         Text(
                             text = settings.threshold.toString(),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = Tech.Data,
                             textAlign = TextAlign.End,
-                            modifier = Modifier.widthIn(min = 36.dp),
+                            modifier = Modifier.widthIn(min = 32.dp),
                         )
                     }
                     SwitchRow(
@@ -303,7 +293,7 @@ fun SettingsScreen(
                         checked = settings.invert,
                         onCheckedChange = { model.updateSettings(settings.copy(invert = it)) },
                     )
-                    SectionLabel(stringResource(R.string.settings_rotation))
+                    SubLabel(stringResource(R.string.settings_rotation))
                     Segmented(
                         options = PrinterSettings.ROTATIONS.map {
                             it to stringResource(R.string.settings_rotation_value, it)
@@ -311,16 +301,14 @@ fun SettingsScreen(
                         selected = settings.rotation,
                         onSelect = { model.updateSettings(settings.copy(rotation = it)) },
                     )
-                    SectionLabel(stringResource(R.string.settings_scale))
+                    SubLabel(stringResource(R.string.settings_scale))
                     Segmented(
                         options = ScaleMode.entries.map { it to scaleModeLabel(it) },
                         selected = settings.scaleMode,
                         onSelect = { model.updateSettings(settings.copy(scaleMode = it)) },
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    SubLabel(stringResource(R.string.settings_offset))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField(
                             label = stringResource(R.string.settings_offset_x),
                             value = settings.offsetXDots,
@@ -352,56 +340,39 @@ fun SettingsScreen(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .clip(CircleShape)
+                                .clip(RoundedCornerShape(4.dp))
                                 .background(
                                     if (selected) successColor() else MaterialTheme.colorScheme.onSurfaceVariant
                                 ),
                         )
-                        Text(
-                            text = stringResource(
-                                if (selected) R.string.printer_connected else R.string.printer_none
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = settings.printerName.ifBlank {
+                                    stringResource(R.string.printer_none)
+                                },
+                                style = Tech.Data,
+                            )
+                            if (selected) {
+                                Text(
+                                    text = stringResource(R.string.printer_connected),
+                                    style = Tech.Small,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        LineButton(
+                            text = stringResource(R.string.action_choose_printer),
+                            onClick = onPickPrinter,
                         )
-                    }
-                    Text(
-                        text = settings.printerName.ifBlank { stringResource(R.string.printer_none) },
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    FilledTonalButton(
-                        onClick = {
-                            model.refreshPrinters()
-                            picking = true
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(stringResource(R.string.action_choose_printer))
                     }
                 }
             }
         }
-    }
-
-    if (picking) {
-        PrinterPickerDialog(
-            printers = model.pairedPrinters,
-            selectedAddress = settings.printerAddress,
-            onSelect = { option ->
-                model.updateSettings(
-                    settings.copy(
-                        printerName = option.name,
-                        printerAddress = option.address,
-                    )
-                )
-                picking = false
-            },
-            onDismiss = { picking = false },
-        )
     }
 }
 
@@ -415,25 +386,30 @@ private fun PreviewPane(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(max = maxPaneHeight)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         val preview = model.preview
         if (preview == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
-                contentAlignment = Alignment.Center,
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = Color.White,
+                shadowElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(
-                    text = stringResource(R.string.settings_preview_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(16.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_preview_empty),
+                        style = Tech.Small,
+                        color = Color(0xFF6B665A),
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
             return@BoxWithConstraints
         }
@@ -451,10 +427,10 @@ private fun PreviewPane(
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(paperWidth, paperHeight),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(4.dp),
             color = Color.White,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            shadowElevation = 10.dp,
+            shadowElevation = 2.dp,
         ) {
             Image(
                 bitmap = preview.asImageBitmap(),
@@ -463,34 +439,16 @@ private fun PreviewPane(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        PreviewChip(
-            text = stringResource(
-                R.string.preview_size,
-                settings.labelWidthMm,
-                settings.labelHeightMm,
-            ),
-            modifier = Modifier.align(Alignment.TopStart),
-        )
-        PreviewChip(
-            text = stringResource(R.string.preview_count, settings.cellCount),
-            modifier = Modifier.align(Alignment.TopEnd),
-        )
     }
 }
 
 @Composable
-private fun PreviewChip(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        )
-    }
+private fun SubLabel(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = Tech.Section,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -505,13 +463,28 @@ private fun <T> Segmented(
             SegmentedButton(
                 selected = value == selected,
                 onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                shape = segmentShape(index, options.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = Color.Transparent,
+                    activeContentColor = MaterialTheme.colorScheme.primary,
+                    activeBorderColor = MaterialTheme.colorScheme.primary,
+                    inactiveContainerColor = Color.Transparent,
+                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+                    inactiveBorderColor = MaterialTheme.colorScheme.outline,
+                ),
                 modifier = Modifier.heightIn(min = 48.dp),
                 label = { Text(label, maxLines = 1) },
             )
         }
     }
 }
+
+private fun segmentShape(index: Int, count: Int): RoundedCornerShape = RoundedCornerShape(
+    topStart = if (index == 0) 12.dp else 0.dp,
+    bottomStart = if (index == 0) 12.dp else 0.dp,
+    topEnd = if (index == count - 1) 12.dp else 0.dp,
+    bottomEnd = if (index == count - 1) 12.dp else 0.dp,
+)
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {

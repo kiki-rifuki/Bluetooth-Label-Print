@@ -47,8 +47,6 @@
     <tr><td><code>pdf/</code></td><td>Render PDF, crop grid, konversi 1-bit</td></tr>
     <tr><td><code>data/</code></td><td>Model dan setelan SharedPreferences</td></tr>
     <tr><td><code>docs/manual.txt</code></td><td>Manual perintah printer</td></tr>
-    <tr><td><code>DESIGN.md</code></td><td>Arah desain UI</td></tr>
-    <tr><td><code>AGENTS.md</code></td><td>Aturan proyek</td></tr>
   </tbody>
 </table>
 

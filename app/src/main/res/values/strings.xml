@@ -22,6 +22,9 @@
 
     <string name="settings_section_preview">Preview</string>
     <string name="settings_preview">Preview label pertama</string>
+    <string name="preview_size">%1$d x %2$d mm</string>
+    <string name="preview_count">%1$d label</string>
+    <string name="action_choose_printer">Pilih printer</string>
     <string name="settings_preview_empty">Pilih PDF dulu untuk melihat preview.</string>
 
     <string name="settings_section_label">Label</string>

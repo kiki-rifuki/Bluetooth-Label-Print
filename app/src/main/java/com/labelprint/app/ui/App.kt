@@ -42,6 +42,7 @@ private enum class Screen(val titleRes: Int, val icon: ImageVector) {
 @Composable
 fun App(model: AppViewModel) {
     var screenName by rememberSaveable { mutableStateOf(Screen.File.name) }
+    var expandedSection by rememberSaveable { mutableStateOf(SettingsSection.Label.name) }
     val screen = Screen.valueOf(screenName)
     val motion = rememberMotionEnabled()
     val shift = with(LocalDensity.current) { 24.dp.roundToPx() }
@@ -89,10 +90,17 @@ fun App(model: AppViewModel) {
                         screenName = Screen.Print.name
                         model.print()
                     },
-                    onOpenSettings = { screenName = Screen.Settings.name },
+                    onOpenSettings = {
+                        expandedSection = SettingsSection.Printer.name
+                        screenName = Screen.Settings.name
+                    },
                 )
 
-                Screen.Settings -> SettingsScreen(model)
+                Screen.Settings -> SettingsScreen(
+                    model = model,
+                    expanded = SettingsSection.entries.firstOrNull { it.name == expandedSection },
+                    onExpand = { expandedSection = it?.name.orEmpty() },
+                )
                 Screen.Print -> PrintScreen(model)
             }
         }

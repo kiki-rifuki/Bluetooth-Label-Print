@@ -6,6 +6,15 @@ class SettingsStore(context: Context) {
 
     private val prefs = context.getSharedPreferences("labelprint", Context.MODE_PRIVATE)
 
+    fun loadCropTemplates(): List<CropTemplate> =
+        CropTemplate.decodeAll(prefs.getString("cropTemplates", "").orEmpty())
+
+    fun saveCropTemplates(templates: List<CropTemplate>) {
+        prefs.edit()
+            .putString("cropTemplates", CropTemplate.encodeAll(templates))
+            .apply()
+    }
+
     fun load(): PrinterSettings {
         val defaults = PrinterSettings.DEFAULTS
         return PrinterSettings(

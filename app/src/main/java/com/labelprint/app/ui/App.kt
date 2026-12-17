@@ -69,6 +69,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -81,6 +83,8 @@ import com.labelprint.app.data.PrinterSettings
 import kotlinx.coroutines.launch
 
 private enum class HomeContent { Loading, Empty, Files }
+
+private enum class Screen { Home, Settings, About }
 
 @Composable
 fun App(model: AppViewModel) {
@@ -104,7 +108,7 @@ fun App(model: AppViewModel) {
         if (!granted) requestBluetooth.launch(Manifest.permission.BLUETOOTH_CONNECT)
         return granted
     }
-    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var pickingPrinter by rememberSaveable { mutableStateOf(false) }
     val settings = model.settings
 
@@ -154,17 +158,18 @@ fun App(model: AppViewModel) {
         if (ensureBluetooth()) model.print(resume)
     }
 
-    BackHandler(enabled = settingsOpen && !pickingPrinter) {
-        settingsOpen = false
+    BackHandler(enabled = screen != Screen.Home && !pickingPrinter) {
+        screen = Screen.Home
     }
 
     val motion = MaterialTheme.motionScheme
     AnimatedContent(
-        targetState = settingsOpen,
+        targetState = screen,
         transitionSpec = {
+            val forward = targetState.ordinal > initialState.ordinal
             val spatial = motion.defaultSpatialSpec<IntOffset>()
             val effects = motion.defaultEffectsSpec<Float>()
-            if (targetState) {
+            if (forward) {
                 (slideInHorizontally(spatial) { it / 3 } + fadeIn(effects)) togetherWith
                     (slideOutHorizontally(spatial) { -it / 8 } + fadeOut(effects))
             } else {
@@ -173,20 +178,14 @@ fun App(model: AppViewModel) {
             }
         },
         label = "mainScreen",
-    ) { showSettings ->
-        if (showSettings) {
-            SettingsScreen(
-                model = model,
-                snackbar = snackbar,
-                onBack = { settingsOpen = false },
-                onAddPdf = { picker.launch(arrayOf("application/pdf")) },
-            )
-        } else {
-            HomeScreen(
+    ) { target ->
+        when (target) {
+            Screen.Home -> HomeScreen(
                 model = model,
                 snackbar = snackbar,
                 onAddPdf = { picker.launch(arrayOf("application/pdf")) },
-                onOpenSettings = { settingsOpen = true },
+                onOpenSettings = { screen = Screen.Settings },
+                onOpenAbout = { screen = Screen.About },
                 onOpenPrinter = {
                     if (ensureBluetooth()) {
                         model.refreshPrinters()
@@ -198,6 +197,15 @@ fun App(model: AppViewModel) {
                 onPrint = startPrint,
                 onStop = model::cancelPrint,
             )
+
+            Screen.Settings -> SettingsScreen(
+                model = model,
+                snackbar = snackbar,
+                onBack = { screen = Screen.Home },
+                onAddPdf = { picker.launch(arrayOf("application/pdf")) },
+            )
+
+            Screen.About -> AboutScreen(onBack = { screen = Screen.Home })
         }
     }
 
@@ -225,6 +233,7 @@ private fun HomeScreen(
     snackbar: SnackbarHostState,
     onAddPdf: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
     onOpenPrinter: () -> Unit,
     onDeleteFile: (Int, PdfFileItem) -> Unit,
     onClearFiles: () -> Unit,
@@ -265,6 +274,7 @@ private fun HomeScreen(
                 onPrint = onPrint,
                 onRetry = onPrint,
                 onStop = onStop,
+                onOpenAbout = onOpenAbout,
             )
         },
     ) { padding ->
@@ -661,8 +671,10 @@ private fun PrintDock(
     onPrint: () -> Unit,
     onRetry: () -> Unit,
     onStop: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
+    val running = printState is PrintState.Running
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -670,28 +682,33 @@ private fun PrintDock(
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        Row(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            AnimatedContent(
-                targetState = printState,
-                contentKey = { state ->
-                    when (state) {
-                        is PrintState.Running -> 0
-                        is PrintState.Failed -> 1
-                        else -> 2
-                    }
-                },
-                transitionSpec = {
-                    val spatial = motion.defaultSpatialSpec<Float>()
-                    val effects = motion.defaultEffectsSpec<Float>()
-                    (fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f)) togetherWith
-                        (fadeOut(effects) + scaleOut(spatial, targetScale = 0.96f))
-                },
-                label = "printDock",
-            ) { state ->
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.weight(1f),
+            ) {
+                AnimatedContent(
+                    targetState = printState,
+                    contentKey = { state ->
+                        when (state) {
+                            is PrintState.Running -> 0
+                            is PrintState.Failed -> 1
+                            else -> 2
+                        }
+                    },
+                    transitionSpec = {
+                        val spatial = motion.defaultSpatialSpec<Float>()
+                        val effects = motion.defaultEffectsSpec<Float>()
+                        (fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f)) togetherWith
+                            (fadeOut(effects) + scaleOut(spatial, targetScale = 0.96f))
+                    },
+                    label = "printDock",
+                ) { state ->
                 when (state) {
                     is PrintState.Running -> {
                         Row(
@@ -832,6 +849,59 @@ private fun PrintDock(
                             }
                         }
                     }
+                }
+                }
+            }
+            AboutDockCard(
+                running = running,
+                onOpenAbout = onOpenAbout,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AboutDockCard(
+    running: Boolean,
+    onOpenAbout: () -> Unit,
+) {
+    val motion = MaterialTheme.motionScheme
+    Surface(
+        onClick = onOpenAbout,
+        enabled = !running,
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.size(64.dp),
+    ) {
+        AnimatedContent(
+            targetState = running,
+            transitionSpec = {
+                val spatial = motion.defaultSpatialSpec<Float>()
+                val effects = motion.defaultEffectsSpec<Float>()
+                (fadeIn(effects) + scaleIn(spatial, initialScale = 0.9f)) togetherWith
+                    (fadeOut(effects) + scaleOut(spatial, targetScale = 0.9f))
+            },
+            label = "aboutDock",
+        ) { printing ->
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (printing) {
+                    val description = stringResource(R.string.about_printing)
+                    LoadingIndicator(
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .semantics { contentDescription = description },
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_github),
+                        contentDescription = stringResource(R.string.about_open),
+                        modifier = Modifier.size(24.dp),
+                    )
                 }
             }
         }

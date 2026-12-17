@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.labelprint.app.data.BitmapMode
+import com.labelprint.app.data.CropTemplate
 import com.labelprint.app.data.PdfFileItem
 import com.labelprint.app.data.PrinterOption
 import com.labelprint.app.data.PrinterSettings
@@ -69,6 +70,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val files = mutableStateListOf<PdfFileItem>()
 
+    val cropTemplates = mutableStateListOf<CropTemplate>()
+
     private var nextId = 0L
     private var previewJob: Job? = null
     private var previewGeneration = 0
@@ -79,6 +82,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var previewPageUri: String? = null
     @Volatile
     private var cancelRequested = false
+
+    init {
+        cropTemplates.addAll(store.loadCropTemplates())
+    }
 
     fun addFiles(uris: List<Uri>) {
         if (uris.isEmpty()) return
@@ -156,6 +163,30 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         updatePreview()
         updateLabelCount()
+    }
+
+    fun saveCropTemplate(name: String) {
+        val trimmed = name.trim().take(40)
+        if (trimmed.isEmpty()) return
+        val id = (cropTemplates.maxOfOrNull { it.id } ?: 0L) + 1
+        val template = CropTemplate.fromSettings(settings, id, trimmed)
+        val existing = cropTemplates.indexOfFirst { it.name.equals(trimmed, ignoreCase = true) }
+        if (existing >= 0) {
+            cropTemplates[existing] = template.copy(id = cropTemplates[existing].id)
+        } else {
+            cropTemplates.add(template)
+        }
+        store.saveCropTemplates(cropTemplates)
+    }
+
+    fun applyCropTemplate(template: CropTemplate) {
+        updateSettings(template.applyTo(settings))
+    }
+
+    fun deleteCropTemplate(id: Long) {
+        if (cropTemplates.removeAll { it.id == id }) {
+            store.saveCropTemplates(cropTemplates)
+        }
     }
 
     override fun onCleared() {

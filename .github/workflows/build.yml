@@ -32,9 +32,12 @@ jobs:
           fi
       - name: Build
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_KEYSTORE: ${{ runner.temp }}/release.p12
           RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: ./gradlew assembleDebug assembleRelease testDebugUnitTest
+        run: |
+          DESCRIPTION=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.description // empty' 2>/dev/null || true)
+          ORG_GRADLE_PROJECT_githubDescription="$DESCRIPTION" ./gradlew assembleDebug assembleRelease testDebugUnitTest
       - name: Verify release signature
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)

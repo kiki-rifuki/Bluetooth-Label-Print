@@ -1,5 +1,7 @@
 package com.labelprint.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -200,6 +203,7 @@ fun <T> Segmented(
     modifier: Modifier = Modifier,
     textStyle: TextStyle = MaterialTheme.typography.labelLarge,
 ) {
+    val motion = MaterialTheme.motionScheme
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -227,23 +231,42 @@ fun <T> Segmented(
 
                 else -> RoundedCornerShape(8.dp)
             }
-            Surface(
-                selected = active,
-                onClick = { onSelect(value) },
-                shape = shape,
-                color = if (active) {
+            val containerColor by animateColorAsState(
+                targetValue = if (active) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerHighest
                 },
-                contentColor = if (active) {
+                animationSpec = motion.defaultEffectsSpec<Color>(),
+                label = "segmentContainer",
+            )
+            val contentColor by animateColorAsState(
+                targetValue = if (active) {
                     MaterialTheme.colorScheme.onPrimary
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
+                animationSpec = motion.defaultEffectsSpec<Color>(),
+                label = "segmentContent",
+            )
+            val scale by animateFloatAsState(
+                targetValue = if (active) 1f else 0.96f,
+                animationSpec = motion.defaultSpatialSpec<Float>(),
+                label = "segmentScale",
+            )
+            Surface(
+                selected = active,
+                onClick = { onSelect(value) },
+                shape = shape,
+                color = containerColor,
+                contentColor = contentColor,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = 48.dp)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    },
             ) {
                 Box(
                     modifier = Modifier

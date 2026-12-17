@@ -28,6 +28,7 @@
     <string name="action_pick_pdf">Pilih file PDF</string>
     <string name="action_cancel">Batal</string>
     <string name="action_apply">Terapkan</string>
+    <string name="action_save">Simpan</string>
     <string name="file_empty_body">Tambah PDF untuk mulai mencetak label.</string>
     <string name="loading_pdf">Memuat PDF…</string>
 
@@ -62,6 +63,12 @@
     <string name="settings_crop_action">Potong</string>
     <string name="settings_crop_desc">Atur grid kolom, baris, margin, dan pemotongan tiap sel.</string>
     <string name="settings_crop_summary">%1$d×%2$d sel · Margin %3$d mm</string>
+    <string name="settings_template_save">Simpan template</string>
+    <string name="settings_template_empty">Belum ada template</string>
+    <string name="settings_template_name">Nama template</string>
+    <string name="settings_template_default">Template %1$d</string>
+    <string name="settings_template_delete">Hapus template %1$s</string>
+    <string name="settings_template_apply">Pakai template %1$s</string>
 
     <string name="settings_section_bitmap">Bitmap</string>
     <string name="settings_bitmap_mode">Mode bitmap</string>
@@ -97,4 +104,14 @@
     <string name="error_bluetooth">Bluetooth tidak aktif atau izin Bluetooth ditolak.</string>
     <string name="error_pdf">Ada PDF yang tidak bisa dibuka.</string>
     <string name="error_crop_too_big">Potong PDF terlalu besar, sel label jadi kosong.</string>
+
+    <string name="about_title">Tentang</string>
+    <string name="about_open">Tentang aplikasi</string>
+    <string name="about_version">Versi %1$s</string>
+    <string name="about_profile">Profil @kiki-rifuki</string>
+    <string name="about_github_action">GitHub</string>
+    <string name="about_github_links">Tautan GitHub</string>
+    <string name="about_github_desc">Pilih tautan yang mau dibuka.</string>
+    <string name="about_repo">Repositori Bluetooth-Label-Print</string>
+    <string name="about_printing">Sedang mencetak</string>
 </resources>

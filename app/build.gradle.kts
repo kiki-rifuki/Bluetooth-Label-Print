@@ -8,6 +8,16 @@ val releaseKeystore = System.getenv("RELEASE_KEYSTORE")
     ?.let { file(it) }
     ?.takeIf { it.isFile && it.length() > 0 }
 
+val githubDescription = providers.gradleProperty("githubDescription").orNull
+    ?.takeIf { it.isNotBlank() }
+    ?: "Dibikin pas lagi gabut gabutnya, print resi cuman kok gabisa batch + gabisa batch crop, nah aplikasi ini jadi deh"
+
+fun quoted(value: String): String = "\"" + value
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\r", "")
+    .replace("\n", "\\n") + "\""
+
 android {
     namespace = "com.labelprint.app"
     compileSdk = 36
@@ -18,6 +28,12 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "GITHUB_DESCRIPTION", quoted(githubDescription))
+        buildConfigField(
+            "String",
+            "GITHUB_REPO_URL",
+            "\"https://github.com/kiki-rifuki/Bluetooth-Label-Print\"",
+        )
     }
 
     signingConfigs {
@@ -51,6 +67,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

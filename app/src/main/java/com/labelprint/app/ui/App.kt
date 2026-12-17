@@ -6,6 +6,17 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,14 +71,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.AppViewModel
 import com.labelprint.app.PrintState
 import com.labelprint.app.R
 import com.labelprint.app.data.PdfFileItem
 import com.labelprint.app.data.PrinterSettings
-import com.labelprint.app.data.labelCount
 import kotlinx.coroutines.launch
+
+private enum class HomeContent { Loading, Empty, Files }
 
 @Composable
 fun App(model: AppViewModel) {
@@ -117,8 +130,21 @@ fun App(model: AppViewModel) {
                 actionLabel = context.getString(R.string.action_undo),
             )
             if (result == SnackbarResult.ActionPerformed) {
-                model.files.add(index.coerceIn(0, model.files.size), file)
-                model.updatePreview()
+                model.restoreFile(index, file)
+            }
+        }
+    }
+
+    val clearFiles: () -> Unit = {
+        val snapshot = model.files.toList()
+        model.clearFiles()
+        scope.launch {
+            val result = snackbar.showSnackbar(
+                message = context.getString(R.string.files_cleared),
+                actionLabel = context.getString(R.string.action_undo),
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                model.restoreFiles(snapshot)
             }
         }
     }
@@ -132,38 +158,56 @@ fun App(model: AppViewModel) {
         settingsOpen = false
     }
 
-    if (settingsOpen) {
-        SettingsScreen(
-            model = model,
-            snackbar = snackbar,
-            onBack = { settingsOpen = false },
-            onAddPdf = { picker.launch(arrayOf("application/pdf")) },
-            onPickPrinter = {
-                if (ensureBluetooth()) {
-                    model.refreshPrinters()
-                    pickingPrinter = true
-                }
-            },
-        )
-    } else {
-        HomeScreen(
-            model = model,
-            snackbar = snackbar,
-            onAddPdf = { picker.launch(arrayOf("application/pdf")) },
-            onOpenSettings = { settingsOpen = true },
-            onDeleteFile = deleteFile,
-            onPrint = startPrint,
-            onStop = model::cancelPrint,
-        )
+    val motion = MaterialTheme.motionScheme
+    AnimatedContent(
+        targetState = settingsOpen,
+        transitionSpec = {
+            val spatial = motion.defaultSpatialSpec<IntOffset>()
+            val effects = motion.defaultEffectsSpec<Float>()
+            if (targetState) {
+                (slideInHorizontally(spatial) { it / 3 } + fadeIn(effects)) togetherWith
+                    (slideOutHorizontally(spatial) { -it / 8 } + fadeOut(effects))
+            } else {
+                (slideInHorizontally(spatial) { -it / 8 } + fadeIn(effects)) togetherWith
+                    (slideOutHorizontally(spatial) { it / 3 } + fadeOut(effects))
+            }
+        },
+        label = "mainScreen",
+    ) { showSettings ->
+        if (showSettings) {
+            SettingsScreen(
+                model = model,
+                snackbar = snackbar,
+                onBack = { settingsOpen = false },
+                onAddPdf = { picker.launch(arrayOf("application/pdf")) },
+            )
+        } else {
+            HomeScreen(
+                model = model,
+                snackbar = snackbar,
+                onAddPdf = { picker.launch(arrayOf("application/pdf")) },
+                onOpenSettings = { settingsOpen = true },
+                onOpenPrinter = {
+                    if (ensureBluetooth()) {
+                        model.refreshPrinters()
+                        pickingPrinter = true
+                    }
+                },
+                onDeleteFile = deleteFile,
+                onClearFiles = clearFiles,
+                onPrint = startPrint,
+                onStop = model::cancelPrint,
+            )
+        }
     }
 
     if (pickingPrinter) {
         PrinterPickerSheet(
             printers = model.pairedPrinters,
             selectedAddress = settings.printerAddress,
-            onSelect = { option ->
+            onApply = { option ->
                 model.updateSettings(
-                    settings.copy(
+                    model.settings.copy(
                         printerName = option.name,
                         printerAddress = option.address,
                     )
@@ -181,20 +225,30 @@ private fun HomeScreen(
     snackbar: SnackbarHostState,
     onAddPdf: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenPrinter: () -> Unit,
     onDeleteFile: (Int, PdfFileItem) -> Unit,
+    onClearFiles: () -> Unit,
     onPrint: () -> Unit,
     onStop: () -> Unit,
 ) {
     val settings = model.settings
-    val labels = labelCount(model.files, settings)
+    val labels = model.labelTotal
     val printerSelected = settings.printerAddress.isNotBlank()
     val loadingFiles = model.filesLoading
     val running = model.printState as? PrintState.Running
     val busy = loadingFiles || running != null
     val reason = when {
         !printerSelected -> stringResource(R.string.printer_not_connected)
+        model.files.isEmpty() -> stringResource(R.string.file_empty)
+        model.labelCounting -> null
         labels == 0 -> stringResource(R.string.file_empty)
         else -> null
+    }
+    val motion = MaterialTheme.motionScheme
+    val content = when {
+        loadingFiles -> HomeContent.Loading
+        model.files.isEmpty() -> HomeContent.Empty
+        else -> HomeContent.Files
     }
 
     Scaffold(
@@ -204,6 +258,7 @@ private fun HomeScreen(
             PrintDock(
                 printState = model.printState,
                 labels = labels,
+                labelCounting = model.labelCounting,
                 printerSelected = printerSelected,
                 loadingFiles = loadingFiles,
                 reason = reason,
@@ -226,92 +281,140 @@ private fun HomeScreen(
                 },
                 connected = printerSelected,
                 enabled = !busy,
-                onClick = onOpenSettings,
+                onClick = onOpenPrinter,
             )
 
-            when {
-                loadingFiles -> {
-                    LoadingPanel(
+            AnimatedContent(
+                targetState = content,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                transitionSpec = {
+                    val spatial = motion.defaultSpatialSpec<Float>()
+                    val effects = motion.defaultEffectsSpec<Float>()
+                    (fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f)) togetherWith
+                        (fadeOut(effects) + scaleOut(spatial, targetScale = 0.98f))
+                },
+                label = "homeContent",
+            ) { state ->
+                when (state) {
+                    HomeContent.Loading -> LoadingPanel(
                         text = stringResource(R.string.loading_pdf),
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
+                            .fillMaxSize()
                             .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                     )
-                }
 
-                model.files.isEmpty() -> {
-                    EmptyState(
+                    HomeContent.Empty -> EmptyState(
                         onAddPdf = onAddPdf,
                         onOpenSettings = onOpenSettings,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
+                            .fillMaxSize()
                             .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                     )
-                }
 
-                else -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        PillButton(
-                            onClick = onAddPdf,
-                            enabled = !busy,
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.weight(1f),
+                    HomeContent.Files -> Column(modifier = Modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.action_add_pdf),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                            )
+                            PillButton(
+                                onClick = onAddPdf,
+                                enabled = !busy,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(R.string.action_add_pdf),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                )
+                            }
+                            PillButton(
+                                onClick = onOpenSettings,
+                                enabled = !busy,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_tune),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(R.string.action_settings),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                )
+                            }
                         }
-                        PillButton(
-                            onClick = onOpenSettings,
-                            enabled = !busy,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        AnimatedVisibility(
+                            visible = model.files.isNotEmpty(),
+                            enter = fadeIn(motion.defaultEffectsSpec()) +
+                                expandVertically(motion.defaultSpatialSpec()),
+                            exit = fadeOut(motion.fastEffectsSpec()) +
+                                shrinkVertically(motion.fastSpatialSpec()),
                         ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_tune),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.action_settings),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                PillButton(
+                                    onClick = onClearFiles,
+                                    enabled = !busy,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    contentColor = MaterialTheme.colorScheme.error,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.action_clear_all),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
                         }
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        itemsIndexed(model.files, key = { _, file -> file.id }) { index, file ->
-                            FileCard(
-                                file = file,
-                                settings = settings,
-                                onCopies = { model.updateCopies(file.id, it) },
-                                onDelete = { onDeleteFile(index, file) },
-                            )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            itemsIndexed(model.files, key = { _, file -> file.id }) { index, file ->
+                                FileCard(
+                                    file = file,
+                                    settings = settings,
+                                    onCopies = { model.updateCopies(file.id, it) },
+                                    onDelete = { onDeleteFile(index, file) },
+                                    modifier = Modifier.animateItem(
+                                        fadeInSpec = motion.defaultEffectsSpec(),
+                                        placementSpec = motion.defaultSpatialSpec(),
+                                        fadeOutSpec = motion.fastEffectsSpec(),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
@@ -475,11 +578,12 @@ private fun FileCard(
     settings: PrinterSettings,
     onCopies: (Int) -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Box(
@@ -550,6 +654,7 @@ private fun FileCard(
 private fun PrintDock(
     printState: PrintState,
     labels: Int,
+    labelCounting: Boolean,
     printerSelected: Boolean,
     loadingFiles: Boolean,
     reason: String?,
@@ -557,6 +662,7 @@ private fun PrintDock(
     onRetry: () -> Unit,
     onStop: () -> Unit,
 ) {
+    val motion = MaterialTheme.motionScheme
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -569,138 +675,161 @@ private fun PrintDock(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            when (printState) {
-                is PrintState.Running -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CircularProgressIndicator(
-                            progress = {
-                                if (printState.total <= 0) {
-                                    0f
-                                } else {
-                                    printState.done.toFloat() / printState.total
-                                }
-                            },
-                            modifier = Modifier.size(40.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            strokeWidth = 4.dp,
-                            strokeCap = StrokeCap.Round,
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.printing_progress,
-                                printState.done,
-                                printState.total,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium.merge(TabularTextStyle),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        PillButton(
-                            onClick = onStop,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_stop),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                            )
-                        }
+            AnimatedContent(
+                targetState = printState,
+                contentKey = { state ->
+                    when (state) {
+                        is PrintState.Running -> 0
+                        is PrintState.Failed -> 1
+                        else -> 2
                     }
-                }
-
-                is PrintState.Failed -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
+                },
+                transitionSpec = {
+                    val spatial = motion.defaultSpatialSpec<Float>()
+                    val effects = motion.defaultEffectsSpec<Float>()
+                    (fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f)) togetherWith
+                        (fadeOut(effects) + scaleOut(spatial, targetScale = 0.96f))
+                },
+                label = "printDock",
+            ) { state ->
+                when (state) {
+                    is PrintState.Running -> {
                         Row(
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 5.dp)
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.error),
+                            CircularProgressIndicator(
+                                progress = {
+                                    if (state.total <= 0) {
+                                        0f
+                                    } else {
+                                        state.done.toFloat() / state.total
+                                    }
+                                },
+                                modifier = Modifier.size(40.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                strokeWidth = 4.dp,
+                                strokeCap = StrokeCap.Round,
                             )
-                            Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(
+                                    R.string.printing_progress,
+                                    state.done,
+                                    state.total,
+                                ),
+                                style = MaterialTheme.typography.bodyMedium.merge(TabularTextStyle),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            PillButton(
+                                onClick = onStop,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
                                 Text(
-                                    text = stringResource(R.string.print_failed),
+                                    text = stringResource(R.string.action_stop),
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                                Text(
-                                    text = printState.message,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.error,
+                                    maxLines = 1,
                                 )
                             }
                         }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
+                    }
+
+                    is PrintState.Failed -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 5.dp)
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.error),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.print_failed),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                    Text(
+                                        text = state.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                PillButton(
+                                    onClick = onRetry,
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.action_retry),
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    else -> {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (labelCounting) {
+                                        stringResource(R.string.label_counting)
+                                    } else {
+                                        stringResource(R.string.label_total, labels)
+                                    },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                if (!labelCounting && !loadingFiles && reason != null) {
+                                    Text(
+                                        text = reason,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(top = 2.dp),
+                                    )
+                                }
+                            }
                             PillButton(
-                                onClick = onRetry,
+                                onClick = onPrint,
+                                enabled = printerSelected && labels > 0 &&
+                                    !loadingFiles && !labelCounting,
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
                             ) {
                                 Text(
-                                    text = stringResource(R.string.action_retry),
+                                    text = stringResource(R.string.action_print),
                                     style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
                                 )
                             }
-                        }
-                    }
-                }
-
-                else -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.label_total, labels),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            if (!loadingFiles && reason != null) {
-                                Text(
-                                    text = reason,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 2.dp),
-                                )
-                            }
-                        }
-                        PillButton(
-                            onClick = onPrint,
-                            enabled = printerSelected && labels > 0 && !loadingFiles,
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_print),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                            )
                         }
                     }
                 }

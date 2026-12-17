@@ -35,6 +35,10 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -356,6 +360,7 @@ fun SheetHeader(
 fun SheetActions(
     onCancel: () -> Unit,
     onApply: () -> Unit,
+    applyEnabled: Boolean = true,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -374,6 +379,7 @@ fun SheetActions(
         }
         PillButton(
             onClick = onApply,
+            enabled = applyEnabled,
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ) {
@@ -390,10 +396,13 @@ fun SheetActions(
 fun PrinterPickerSheet(
     printers: List<PrinterOption>,
     selectedAddress: String,
-    onSelect: (PrinterOption) -> Unit,
+    onApply: (PrinterOption) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var draft by remember(printers, selectedAddress) {
+        mutableStateOf(printers.firstOrNull { it.address == selectedAddress })
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -426,12 +435,20 @@ fun PrinterPickerSheet(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     printers.forEach { option ->
-                        val selected = option.address == selectedAddress
+                        val selected = option.address == draft?.address
                         Surface(
-                            onClick = { onSelect(option) },
+                            onClick = { draft = option },
                             shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainer
+                            },
+                            contentColor = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
@@ -445,7 +462,7 @@ fun PrinterPickerSheet(
                                         .clip(CircleShape)
                                         .background(
                                             if (selected) {
-                                                MaterialTheme.colorScheme.primaryContainer
+                                                MaterialTheme.colorScheme.primary
                                             } else {
                                                 MaterialTheme.colorScheme.surfaceContainerHighest
                                             }
@@ -456,7 +473,7 @@ fun PrinterPickerSheet(
                                         painter = painterResource(R.drawable.ic_bluetooth),
                                         contentDescription = null,
                                         tint = if (selected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                            MaterialTheme.colorScheme.onPrimary
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant
                                         },
@@ -490,6 +507,11 @@ fun PrinterPickerSheet(
                     }
                 }
             }
+            SheetActions(
+                onCancel = onDismiss,
+                onApply = { draft?.let(onApply) },
+                applyEnabled = draft != null,
+            )
         }
     }
 }

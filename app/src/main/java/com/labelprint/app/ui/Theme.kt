@@ -2,6 +2,7 @@ package com.labelprint.app.ui
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -181,6 +182,7 @@ private val MatchaColors = darkColorScheme(
 fun LabelprintTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = MatchaColors,
+        motionScheme = MotionScheme.expressive(),
         typography = AppTypography,
         shapes = AppShapes,
         content = content,

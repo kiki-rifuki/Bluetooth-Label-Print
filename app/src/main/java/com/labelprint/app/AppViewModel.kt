@@ -61,11 +61,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var previewLoading by mutableStateOf(false)
         private set
 
+    var labelTotal by mutableStateOf(0)
+        private set
+
+    var labelCounting by mutableStateOf(false)
+        private set
+
     val files = mutableStateListOf<PdfFileItem>()
 
     private var nextId = 0L
     private var previewJob: Job? = null
     private var previewGeneration = 0
+    private var countJob: Job? = null
+    private var countGeneration = 0
+    private var saveJob: Job? = null
     private var previewPage: Bitmap? = null
     private var previewPageUri: String? = null
     @Volatile
@@ -98,6 +107,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 files.addAll(added)
                 if (failed > 0) fileError = getString(R.string.error_pdf)
                 updatePreview()
+                updateLabelCount()
             } finally {
                 filesLoading = false
             }
@@ -107,19 +117,51 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun removeFile(id: Long) {
         files.removeAll { it.id == id }
         updatePreview()
+        updateLabelCount()
+    }
+
+    fun restoreFile(index: Int, file: PdfFileItem) {
+        files.add(index.coerceIn(0, files.size), file)
+        updatePreview()
+        updateLabelCount()
+    }
+
+    fun clearFiles() {
+        files.clear()
+        updatePreview()
+        updateLabelCount()
+    }
+
+    fun restoreFiles(items: List<PdfFileItem>) {
+        if (items.isEmpty()) return
+        files.addAll(0, items)
+        updatePreview()
+        updateLabelCount()
     }
 
     fun updateCopies(id: Long, copies: Int) {
         val index = files.indexOfFirst { it.id == id }
         if (index >= 0) {
             files[index] = files[index].copy(copies = copies.coerceIn(PrinterSettings.COPIES_RANGE))
+            updateLabelCount()
         }
     }
 
     fun updateSettings(value: PrinterSettings) {
         settings = value.validated()
-        store.save(settings)
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            delay(250)
+            store.save(settings)
+        }
         updatePreview()
+        updateLabelCount()
+    }
+
+    override fun onCleared() {
+        saveJob?.cancel()
+        store.save(settings)
+        super.onCleared()
     }
 
     fun refreshPrinters() {
@@ -148,11 +190,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         val current = settings
         val uri = Uri.parse(file.uri)
+        previewLoading = true
         previewJob = viewModelScope.launch {
             try {
                 delay(150)
                 if (generation != previewGeneration) return@launch
-                previewLoading = true
                 val next = withContext(Dispatchers.IO) {
                     runCatching {
                         val page = renderPreviewPage(uri) ?: return@runCatching null
@@ -167,6 +209,39 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 if (generation == previewGeneration) previewLoading = false
             }
         }
+    }
+
+    fun updateLabelCount() {
+        countJob?.cancel()
+        val generation = ++countGeneration
+        val batch = files.toList()
+        val current = settings
+        if (batch.isEmpty()) {
+            labelTotal = 0
+            labelCounting = false
+            return
+        }
+        labelCounting = true
+        countJob = viewModelScope.launch {
+            try {
+                delay(200)
+                if (generation != countGeneration) return@launch
+                val total = withContext(Dispatchers.IO) {
+                    computeLabelCount(batch, current)
+                }
+                if (generation == countGeneration) labelTotal = total
+            } finally {
+                if (generation == countGeneration) labelCounting = false
+            }
+        }
+    }
+
+    private fun computeLabelCount(batch: List<PdfFileItem>, current: PrinterSettings): Int {
+        if (!current.skipEmpty) return labelCount(batch, current)
+        val app = getApplication<Application>()
+        return runCatching {
+            batch.sumOf { file -> PdfLabels.countLabels(app, file, current) }
+        }.getOrElse { labelCount(batch, current) }
     }
 
     private fun renderPreviewPage(uri: Uri): Bitmap? {
@@ -195,8 +270,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         val current = settings
+        if (current.skipEmpty && labelCounting) return
         val batch = files.toList()
-        val planned = labelCount(batch, current)
+        val planned = if (current.skipEmpty) labelTotal else labelCount(batch, current)
         val from = startAt.coerceIn(0, planned)
         printState = PrintState.Running(from, planned)
         cancelRequested = false
@@ -227,8 +303,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                             }
                                             val pixels = PdfLabels.labelPixels(page, cell, current)
                                             if (current.skipEmpty && Raster.blank(pixels, current.threshold)) {
-                                                processed += units
-                                                printState = PrintState.Running(processed, planned)
                                                 continue
                                             }
                                             val data = Raster.pack(

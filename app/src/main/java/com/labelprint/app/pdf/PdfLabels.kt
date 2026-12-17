@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import com.labelprint.app.data.BitmapMode
+import com.labelprint.app.data.PdfFileItem
 import com.labelprint.app.data.PrinterSettings
 import com.labelprint.app.data.ScaleMode
 
@@ -29,6 +30,27 @@ object PdfLabels {
 
     fun pageCount(context: Context, uri: Uri): Int =
         withRenderer(context, uri) { it.pageCount }
+
+    fun countLabels(context: Context, file: PdfFileItem, settings: PrinterSettings): Int =
+        withRenderer(context, Uri.parse(file.uri)) { renderer ->
+            var labels = 0
+            for (index in 0 until renderer.pageCount) {
+                val page = renderPage(renderer, index)
+                try {
+                    for (cell in cells(page.width, page.height, settings)) {
+                        if (settings.skipEmpty &&
+                            Raster.blank(labelPixels(page, cell, settings), settings.threshold)
+                        ) {
+                            continue
+                        }
+                        labels += file.copies
+                    }
+                } finally {
+                    page.recycle()
+                }
+            }
+            labels
+        }
 
     fun renderPage(renderer: PdfRenderer, index: Int): Bitmap {
         renderer.openPage(index).use { page ->

@@ -108,6 +108,7 @@
     <string name="about_title">Tentang</string>
     <string name="about_open">Tentang aplikasi</string>
     <string name="about_version">Versi %1$s</string>
+    <string name="about_version_prerelease">Versi %1$s · Pre-release %2$s</string>
     <string name="about_profile">Profil @kiki-rifuki</string>
     <string name="about_github_action">GitHub</string>
     <string name="about_github_links">Tautan GitHub</string>

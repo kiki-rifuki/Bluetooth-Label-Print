@@ -107,6 +107,7 @@ fun SettingsScreen(
     val motion = MaterialTheme.motionScheme
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {

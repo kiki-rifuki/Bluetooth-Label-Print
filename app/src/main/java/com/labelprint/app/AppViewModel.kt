@@ -162,7 +162,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             store.save(settings)
         }
         updatePreview()
-        updateLabelCount()
     }
 
     fun saveCropTemplate(name: String) {
@@ -224,7 +223,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         previewLoading = true
         previewJob = viewModelScope.launch {
             try {
-                delay(150)
+                delay(350)
                 if (generation != previewGeneration) return@launch
                 val next = withContext(Dispatchers.IO) {
                     runCatching {

@@ -37,6 +37,9 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           DESCRIPTION=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.description // empty' 2>/dev/null || true)
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            export ORG_GRADLE_PROJECT_preReleaseNumber="$GITHUB_RUN_NUMBER"
+          fi
           ORG_GRADLE_PROJECT_githubDescription="$DESCRIPTION" ./gradlew assembleDebug assembleRelease testDebugUnitTest
       - name: Verify release signature
         run: |

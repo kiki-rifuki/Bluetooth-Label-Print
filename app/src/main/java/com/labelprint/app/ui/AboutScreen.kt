@@ -133,18 +133,31 @@ fun AboutScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    PillButton(
-                        onClick = { openLink(BuildConfig.GITHUB_REPO_URL) },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = stringResource(
-                                R.string.about_version,
-                                BuildConfig.VERSION_NAME,
-                            ),
-                            style = MonoTextStyle,
-                        )
+                        PillButton(
+                            onClick = { openLink(BuildConfig.GITHUB_REPO_URL) },
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ) {
+                            Text(
+                                text = if (BuildConfig.PRE_RELEASE_NUMBER.isBlank()) {
+                                    stringResource(
+                                        R.string.about_version,
+                                        BuildConfig.VERSION_NAME,
+                                    )
+                                } else {
+                                    stringResource(
+                                        R.string.about_version_prerelease,
+                                        BuildConfig.VERSION_NAME,
+                                        BuildConfig.PRE_RELEASE_NUMBER,
+                                    )
+                                },
+                                style = MonoTextStyle,
+                            )
+                        }
                     }
                     Text(
                         text = BuildConfig.GITHUB_DESCRIPTION,

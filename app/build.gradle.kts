@@ -12,6 +12,10 @@ val githubDescription = providers.gradleProperty("githubDescription").orNull
     ?.takeIf { it.isNotBlank() }
     ?: "Dibikin pas lagi gabut gabutnya, print resi cuman kok gabisa batch + gabisa batch crop, nah aplikasi ini jadi deh"
 
+val preReleaseNumber = providers.gradleProperty("preReleaseNumber").orNull
+    ?.trim()
+    .orEmpty()
+
 fun quoted(value: String): String = "\"" + value
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
@@ -29,6 +33,7 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "GITHUB_DESCRIPTION", quoted(githubDescription))
+        buildConfigField("String", "PRE_RELEASE_NUMBER", quoted(preReleaseNumber))
         buildConfigField(
             "String",
             "GITHUB_REPO_URL",

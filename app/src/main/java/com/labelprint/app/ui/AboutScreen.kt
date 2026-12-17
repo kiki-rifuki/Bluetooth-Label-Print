@@ -1,12 +1,7 @@
 package com.labelprint.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Canvas
@@ -24,9 +19,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -50,9 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -79,108 +72,115 @@ fun AboutScreen(onBack: () -> Unit) {
     }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Row(
+            Column(
                 modifier = Modifier
+                    .widthIn(max = 720.dp)
                     .fillMaxWidth()
-                    .padding(top = 12.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.about_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            }
-
-            val visibleState = remember {
-                MutableTransitionState(false).apply { targetState = true }
-            }
-            AnimatedVisibility(
-                visibleState = visibleState,
-                enter = fadeIn(motion.defaultEffectsSpec()) +
-                    scaleIn(motion.defaultSpatialSpec(), initialScale = 0.92f),
-            ) {
-                ProfileCard()
-            }
-
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        PillButton(
-                            onClick = { openLink(BuildConfig.GITHUB_REPO_URL) },
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ) {
-                            Text(
-                                text = if (BuildConfig.PRE_RELEASE_NUMBER.isBlank()) {
-                                    stringResource(
-                                        R.string.about_version,
-                                        BuildConfig.VERSION_NAME,
-                                    )
-                                } else {
-                                    stringResource(
-                                        R.string.about_version_prerelease,
-                                        BuildConfig.VERSION_NAME,
-                                        BuildConfig.PRE_RELEASE_NUMBER,
-                                    )
-                                },
-                                style = MonoTextStyle,
-                            )
-                        }
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                     Text(
-                        text = BuildConfig.GITHUB_DESCRIPTION,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.about_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = 4.dp),
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    PillButton(
-                        onClick = { showLinks = true },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.fillMaxWidth(),
+                }
+
+                val visibleState = remember {
+                    MutableTransitionState(false).apply { targetState = true }
+                }
+                AnimatedVisibility(
+                    visibleState = visibleState,
+                    enter = fadeIn(motion.defaultEffectsSpec()) +
+                        scaleIn(motion.defaultSpatialSpec(), initialScale = 0.92f),
+                ) {
+                    ProfileCard()
+                }
+
+                Surface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_github),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.about_github_action),
-                            style = MaterialTheme.typography.labelLarge,
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            PillButton(
+                                onClick = { openLink(BuildConfig.GITHUB_REPO_URL) },
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
+                                Text(
+                                    text = if (BuildConfig.PRE_RELEASE_NUMBER.isBlank()) {
+                                        stringResource(
+                                            R.string.about_version,
+                                            BuildConfig.VERSION_NAME,
+                                        )
+                                    } else {
+                                        stringResource(
+                                            R.string.about_version_prerelease,
+                                            BuildConfig.VERSION_NAME,
+                                            BuildConfig.PRE_RELEASE_NUMBER,
+                                        )
+                                    },
+                                    style = MonoTextStyle,
+                                )
+                            }
+                        }
+                        Text(
+                            text = BuildConfig.GITHUB_DESCRIPTION,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        PillButton(
+                            onClick = { showLinks = true },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_github),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.about_github_action),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
                     }
                 }
             }
@@ -201,7 +201,7 @@ fun AboutScreen(onBack: () -> Unit) {
 @Composable
 private fun ProfileCard() {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -213,7 +213,7 @@ private fun ProfileCard() {
                 modifier = Modifier.size(148.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                RotatingShape(modifier = Modifier.fillMaxSize())
+                ProfileShape(modifier = Modifier.fillMaxSize())
                 Image(
                     painter = painterResource(R.drawable.github_avatar),
                     contentDescription = stringResource(R.string.about_profile),
@@ -245,18 +245,9 @@ private fun ProfileCard() {
 }
 
 @Composable
-private fun RotatingShape(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "githubShape")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = LinearEasing),
-        ),
-        label = "githubShapeRotation",
-    )
+private fun ProfileShape(modifier: Modifier = Modifier) {
     val color = MaterialTheme.colorScheme.primaryContainer
-    Canvas(modifier = modifier.graphicsLayer { rotationZ = angle }) {
+    Canvas(modifier = modifier) {
         val radius = size.minDimension / 2f
         val center = Offset(size.width / 2f, size.height / 2f)
         val inner = radius * 0.80f
@@ -293,9 +284,10 @@ private fun GitHubLinksSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        scrimColor = Color.Black.copy(alpha = 0.6f),
+        tonalElevation = 2.dp,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
         dragHandle = null,
     ) {
         Column(
@@ -330,7 +322,7 @@ private fun GitHubLinkRow(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),

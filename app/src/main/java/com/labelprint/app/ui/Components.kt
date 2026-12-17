@@ -70,11 +70,11 @@ fun PillButton(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        color = if (enabled) containerColor else MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = if (enabled) containerColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
         contentColor = if (enabled) {
             contentColor
         } else {
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         },
         modifier = modifier.heightIn(min = 48.dp),
     ) {
@@ -93,7 +93,7 @@ fun LoadingPanel(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
@@ -429,9 +429,10 @@ fun PrinterPickerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        scrimColor = Color.Black.copy(alpha = 0.6f),
+        tonalElevation = 2.dp,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
         dragHandle = null,
     ) {
         Column(
@@ -461,7 +462,7 @@ fun PrinterPickerSheet(
                         val selected = option.address == draft?.address
                         Surface(
                             onClick = { draft = option },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = if (selected) {
                                 MaterialTheme.colorScheme.primaryContainer
                             } else {

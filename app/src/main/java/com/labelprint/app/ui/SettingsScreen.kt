@@ -9,13 +9,14 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -134,96 +134,107 @@ fun SettingsScreen(
             }
         },
     ) { padding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Row(
+            val wide = maxWidth >= 700.dp
+            Column(
                 modifier = Modifier
+                    .widthIn(max = if (wide) 1080.dp else 640.dp)
                     .fillMaxWidth()
-                    .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .fillMaxSize(),
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.action_settings),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 4.dp),
-                )
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        .fillMaxWidth()
+                        .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = stringResource(
-                            R.string.label_size_badge,
-                            settings.labelWidthMm,
-                            settings.labelHeightMm,
-                        ),
-                        style = MonoTextStyle,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
-                }
-            }
-
-            PreviewCard(
-                model = model,
-                onAddPdf = onAddPdf,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-            )
-
-            AnimatedContent(
-                targetState = tab,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-                transitionSpec = {
-                    val forward = targetState.ordinal > initialState.ordinal
-                    val spatial = motion.defaultSpatialSpec<IntOffset>()
-                    val effects = motion.defaultEffectsSpec<Float>()
-                    val enter = slideInHorizontally(spatial) { width ->
-                        if (forward) width / 4 else -width / 4
-                    } + fadeIn(effects)
-                    val exit = slideOutHorizontally(spatial) { width ->
-                        if (forward) -width / 4 else width / 4
-                    } + fadeOut(effects)
-                    enter togetherWith exit
-                },
-                label = "settingsTab",
-            ) { current ->
-                when (current) {
-                    SettingsTab.Label -> LabelSettings(settings) {
-                        model.updateSettings(it)
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
+                    Text(
+                        text = stringResource(R.string.action_settings),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 4.dp),
+                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.label_size_badge,
+                                settings.labelWidthMm,
+                                settings.labelHeightMm,
+                            ),
+                            style = MonoTextStyle,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                    }
+                }
 
-                    SettingsTab.Crop -> CropSettings(
-                        settings = settings,
-                        templates = model.cropTemplates,
+                if (wide) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        PreviewCard(
+                            model = model,
+                            onAddPdf = onAddPdf,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(start = 16.dp),
+                        )
+                        SettingsTabContent(
+                            tab = tab,
+                            model = model,
+                            motion = motion,
+                            onOpenCrop = { showCrop = true },
+                            onSaveTemplate = { showSaveTemplate = true },
+                            onOpenTransform = { showTransform = true },
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(end = 16.dp, bottom = 16.dp),
+                        )
+                    }
+                } else {
+                    PreviewCard(
+                        model = model,
+                        onAddPdf = onAddPdf,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(horizontal = 16.dp),
+                    )
+                    SettingsTabContent(
+                        tab = tab,
+                        model = model,
+                        motion = motion,
                         onOpenCrop = { showCrop = true },
                         onSaveTemplate = { showSaveTemplate = true },
-                        onApplyTemplate = model::applyCropTemplate,
-                        onDeleteTemplate = model::deleteCropTemplate,
-                    )
-
-                    SettingsTab.Bitmap -> BitmapSettings(
-                        settings = settings,
-                        onSettings = { model.updateSettings(it) },
                         onOpenTransform = { showTransform = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
                     )
                 }
             }
@@ -266,12 +277,63 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsTabContent(
+    tab: SettingsTab,
+    model: AppViewModel,
+    motion: androidx.compose.material3.MotionScheme,
+    onOpenCrop: () -> Unit,
+    onSaveTemplate: () -> Unit,
+    onOpenTransform: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val settings = model.settings
+    AnimatedContent(
+        targetState = tab,
+        modifier = modifier,
+        transitionSpec = {
+            val forward = targetState.ordinal > initialState.ordinal
+            val spatial = motion.defaultSpatialSpec<IntOffset>()
+            val effects = motion.defaultEffectsSpec<Float>()
+            val enter = slideInHorizontally(spatial) { width ->
+                if (forward) width / 4 else -width / 4
+            } + fadeIn(effects)
+            val exit = slideOutHorizontally(spatial) { width ->
+                if (forward) -width / 4 else width / 4
+            } + fadeOut(effects)
+            enter togetherWith exit
+        },
+        label = "settingsTab",
+    ) { current ->
+        when (current) {
+            SettingsTab.Label -> LabelSettings(settings) {
+                model.updateSettings(it)
+            }
+
+            SettingsTab.Crop -> CropSettings(
+                settings = settings,
+                templates = model.cropTemplates,
+                onOpenCrop = onOpenCrop,
+                onSaveTemplate = onSaveTemplate,
+                onApplyTemplate = model::applyCropTemplate,
+                onDeleteTemplate = model::deleteCropTemplate,
+            )
+
+            SettingsTab.Bitmap -> BitmapSettings(
+                settings = settings,
+                onSettings = { model.updateSettings(it) },
+                onOpenTransform = onOpenTransform,
+            )
+        }
+    }
+}
+
+@Composable
 private fun LabelSettings(
     settings: PrinterSettings,
     onSettings: (PrinterSettings) -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -332,7 +394,7 @@ private fun CropSettings(
     onDeleteTemplate: (Long) -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -436,22 +498,21 @@ private fun TemplateChip(
             modifier = Modifier.heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .clickable(
-                        onClickLabel = stringResource(R.string.settings_template_apply, template.name),
-                        onClick = onApply,
-                    )
-                    .padding(start = 16.dp, end = 4.dp),
-                contentAlignment = Alignment.Center,
+            Surface(
+                onClick = onApply,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(
                     text = template.name,
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 140.dp),
+                    modifier = Modifier
+                        .widthIn(max = 140.dp)
+                        .padding(start = 16.dp, end = 4.dp),
                 )
             }
             IconButton(
@@ -478,7 +539,7 @@ private fun SaveTemplateDialog(
     var name by rememberSaveable { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
             Text(
@@ -493,7 +554,7 @@ private fun SaveTemplateDialog(
                 onValueChange = { name = it.take(40) },
                 label = { Text(stringResource(R.string.settings_template_name)) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 textStyle = MaterialTheme.typography.bodyLarge,
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -542,7 +603,7 @@ private fun BitmapSettings(
     onOpenTransform: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -662,7 +723,7 @@ private fun PreviewCard(
     val file = model.files.firstOrNull()
     val motion = MaterialTheme.motionScheme
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.dashedBorder(MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -697,7 +758,7 @@ private fun PreviewCard(
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(MaterialTheme.shapes.large)
                             .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -765,7 +826,7 @@ private fun PreviewCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(MaterialTheme.shapes.large)
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -840,9 +901,10 @@ private fun CropSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        scrimColor = Color.Black.copy(alpha = 0.6f),
+        tonalElevation = 2.dp,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
         dragHandle = null,
     ) {
         Column(
@@ -951,9 +1013,10 @@ private fun TransformSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        scrimColor = Color.Black.copy(alpha = 0.6f),
+        tonalElevation = 2.dp,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
         dragHandle = null,
     ) {
         Column(

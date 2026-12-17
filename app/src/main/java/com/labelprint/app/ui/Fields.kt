@@ -4,7 +4,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,12 +37,13 @@ fun NumberField(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val container = MaterialTheme.colorScheme.surfaceContainerHighest
-    val shape = RoundedCornerShape(16.dp)
+    val shape = MaterialTheme.shapes.large
     val borderColor = when {
         !valid -> MaterialTheme.colorScheme.error
         focused -> MaterialTheme.colorScheme.primary
         else -> Color.Transparent
     }
+    val borderWidth = if (focused || !valid) 2.dp else 1.dp
     val colors = TextFieldDefaults.colors(
         focusedContainerColor = container,
         unfocusedContainerColor = container,
@@ -93,6 +93,6 @@ fun NumberField(
         interactionSource = interaction,
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, borderColor, shape),
+            .border(borderWidth, borderColor, shape),
     )
 }

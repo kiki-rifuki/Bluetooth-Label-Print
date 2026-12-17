@@ -286,12 +286,19 @@ private fun HomeScreen(
             )
         },
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            HomeHeader(
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+                    .fillMaxSize(),
+            ) {
+                HomeHeader(
                 printerName = if (settings.printerName.isBlank()) {
                     stringResource(R.string.printer_none)
                 } else {
@@ -333,7 +340,7 @@ private fun HomeScreen(
 
                     HomeContent.Files -> Column(modifier = Modifier.fillMaxSize()) {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
+                            columns = GridCells.Adaptive(minSize = 140.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),
@@ -362,6 +369,7 @@ private fun HomeScreen(
                         }
                     }
                 }
+            }
             }
         }
     }
@@ -438,7 +446,7 @@ private fun EmptyState(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
@@ -452,7 +460,7 @@ private fun EmptyState(
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -525,7 +533,7 @@ private fun FileCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -534,7 +542,7 @@ private fun FileCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,
             ) {
@@ -621,7 +629,10 @@ private fun PrintDock(
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .fillMaxWidth()
+                .align(Alignment.Center),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (showFileActions) {
@@ -638,8 +649,9 @@ private fun PrintDock(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
             Surface(
-                shape = RoundedCornerShape(28.dp),
+                shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 1.dp,
                 modifier = Modifier.weight(1f),
             ) {
                 AnimatedContent(
@@ -901,7 +913,7 @@ private fun AboutDockCard(
     Surface(
         onClick = onOpenAbout,
         enabled = !running,
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.size(64.dp),

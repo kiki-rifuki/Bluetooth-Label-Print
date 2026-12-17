@@ -1,11 +1,14 @@
 package com.labelprint.app.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -15,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.labelprint.app.R
+import kotlin.random.Random
 
 private val InstrumentSans = FontFamily(
     Font(R.font.instrument_sans_semibold, FontWeight.SemiBold),
@@ -140,48 +144,100 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
-private val MatchaColors = darkColorScheme(
-    primary = Color(0xFFB0CFA5),
-    onPrimary = Color(0xFF2C4727),
-    primaryContainer = Color(0xFF3E5937),
-    onPrimaryContainer = Color(0xFFCCECC0),
-    secondary = Color(0xFFBBCCB2),
-    onSecondary = Color(0xFF364431),
-    secondaryContainer = Color(0xFF313F2D),
-    onSecondaryContainer = Color(0xFFB3C4AB),
-    tertiary = Color(0xFFFFFDB8),
-    onTertiary = Color(0xFF62622C),
-    tertiaryContainer = Color(0xFFF0EFAB),
-    onTertiaryContainer = Color(0xFF595924),
-    error = Color(0xFFF97758),
-    onError = Color(0xFF450900),
-    errorContainer = Color(0xFF85230A),
-    onErrorContainer = Color(0xFFFF9B82),
-    background = Color(0xFF0C0F0B),
-    onBackground = Color(0xFFE1E8DA),
-    surface = Color(0xFF0C0F0B),
-    onSurface = Color(0xFFE1E8DA),
-    surfaceVariant = Color(0xFF21271F),
-    onSurfaceVariant = Color(0xFFA6ADA1),
-    surfaceDim = Color(0xFF0C0F0B),
-    surfaceBright = Color(0xFF282E25),
-    surfaceContainerLowest = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF10140F),
-    surfaceContainer = Color(0xFF161B14),
-    surfaceContainerHigh = Color(0xFF1C211A),
-    surfaceContainerHighest = Color(0xFF21271F),
-    outline = Color(0xFF71776C),
-    outlineVariant = Color(0xFF434A40),
-    inverseSurface = Color(0xFFF8FAF2),
-    inverseOnSurface = Color(0xFF535650),
-    inversePrimary = Color(0xFF4A6643),
-    scrim = Color(0xFF000000),
-)
+private val seedHue = Random.nextInt(360).toFloat()
+
+internal fun labelprintColorScheme(seedHue: Float, dark: Boolean): ColorScheme {
+    val hue = ((seedHue % 360f) + 360f) % 360f
+    val tertiaryHue = (hue + 60f) % 360f
+    fun tone(h: Float, saturation: Float, lightness: Float): Color =
+        Color.hsl(h, saturation, lightness)
+
+    return if (dark) {
+        darkColorScheme(
+            primary = tone(hue, 0.65f, 0.72f),
+            onPrimary = tone(hue, 0.45f, 0.18f),
+            primaryContainer = tone(hue, 0.55f, 0.28f),
+            onPrimaryContainer = tone(hue, 0.55f, 0.92f),
+            secondary = tone(hue, 0.28f, 0.78f),
+            onSecondary = tone(hue, 0.25f, 0.20f),
+            secondaryContainer = tone(hue, 0.26f, 0.26f),
+            onSecondaryContainer = tone(hue, 0.24f, 0.88f),
+            tertiary = tone(tertiaryHue, 0.60f, 0.76f),
+            onTertiary = tone(tertiaryHue, 0.45f, 0.18f),
+            tertiaryContainer = tone(tertiaryHue, 0.50f, 0.28f),
+            onTertiaryContainer = tone(tertiaryHue, 0.50f, 0.92f),
+            error = Color(0xFFF97758),
+            onError = Color(0xFF450900),
+            errorContainer = Color(0xFF85230A),
+            onErrorContainer = Color(0xFFFF9B82),
+            background = tone(hue, 0.28f, 0.055f),
+            onBackground = tone(hue, 0.14f, 0.90f),
+            surface = tone(hue, 0.28f, 0.055f),
+            onSurface = tone(hue, 0.14f, 0.90f),
+            surfaceVariant = tone(hue, 0.20f, 0.16f),
+            onSurfaceVariant = tone(hue, 0.14f, 0.76f),
+            surfaceDim = tone(hue, 0.28f, 0.055f),
+            surfaceBright = tone(hue, 0.22f, 0.20f),
+            surfaceContainerLowest = tone(hue, 0.30f, 0.02f),
+            surfaceContainerLow = tone(hue, 0.28f, 0.07f),
+            surfaceContainer = tone(hue, 0.25f, 0.10f),
+            surfaceContainerHigh = tone(hue, 0.22f, 0.13f),
+            surfaceContainerHighest = tone(hue, 0.20f, 0.16f),
+            outline = tone(hue, 0.14f, 0.58f),
+            outlineVariant = tone(hue, 0.16f, 0.28f),
+            inverseSurface = tone(hue, 0.12f, 0.92f),
+            inverseOnSurface = tone(hue, 0.12f, 0.30f),
+            inversePrimary = tone(hue, 0.55f, 0.40f),
+            scrim = Color.Black,
+        )
+    } else {
+        lightColorScheme(
+            primary = tone(hue, 0.55f, 0.30f),
+            onPrimary = tone(hue, 0.70f, 0.98f),
+            primaryContainer = tone(hue, 0.55f, 0.88f),
+            onPrimaryContainer = tone(hue, 0.55f, 0.22f),
+            secondary = tone(hue, 0.25f, 0.34f),
+            onSecondary = tone(hue, 0.25f, 0.98f),
+            secondaryContainer = tone(hue, 0.25f, 0.88f),
+            onSecondaryContainer = tone(hue, 0.25f, 0.22f),
+            tertiary = tone(tertiaryHue, 0.55f, 0.30f),
+            onTertiary = tone(tertiaryHue, 0.60f, 0.98f),
+            tertiaryContainer = tone(tertiaryHue, 0.50f, 0.88f),
+            onTertiaryContainer = tone(tertiaryHue, 0.50f, 0.22f),
+            error = Color(0xFFBA1A1A),
+            onError = Color.White,
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            background = tone(hue, 0.40f, 0.985f),
+            onBackground = tone(hue, 0.14f, 0.10f),
+            surface = tone(hue, 0.40f, 0.985f),
+            onSurface = tone(hue, 0.14f, 0.10f),
+            surfaceVariant = tone(hue, 0.22f, 0.89f),
+            onSurfaceVariant = tone(hue, 0.14f, 0.30f),
+            surfaceDim = tone(hue, 0.30f, 0.87f),
+            surfaceBright = tone(hue, 0.40f, 0.985f),
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = tone(hue, 0.35f, 0.96f),
+            surfaceContainer = tone(hue, 0.32f, 0.93f),
+            surfaceContainerHigh = tone(hue, 0.28f, 0.91f),
+            surfaceContainerHighest = tone(hue, 0.22f, 0.89f),
+            outline = tone(hue, 0.14f, 0.45f),
+            outlineVariant = tone(hue, 0.18f, 0.78f),
+            inverseSurface = tone(hue, 0.16f, 0.20f),
+            inverseOnSurface = tone(hue, 0.12f, 0.92f),
+            inversePrimary = tone(hue, 0.55f, 0.80f),
+            scrim = Color.Black,
+        )
+    }
+}
 
 @Composable
-fun LabelprintTheme(content: @Composable () -> Unit) {
+fun LabelprintTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(
-        colorScheme = MatchaColors,
+        colorScheme = labelprintColorScheme(seedHue, darkTheme),
         motionScheme = MotionScheme.expressive(),
         typography = AppTypography,
         shapes = AppShapes,

@@ -1,7 +1,15 @@
 package com.labelprint.app.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,12 +30,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -125,12 +137,33 @@ fun AboutScreen(onBack: () -> Unit) {
                             modifier = Modifier.size(180.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            ProfileShape(modifier = Modifier.fillMaxSize())
-                            Box(
+                            val infiniteTransition = rememberInfiniteTransition(label = "profileRotation")
+                            val rotation: Float by infiniteTransition.animateFloat(
+                                initialValue = 0f,
+                                targetValue = 360f,
+                                animationSpec = infiniteRepeatable(
+                                    animation = tween(12000, easing = LinearEasing),
+                                    repeatMode = RepeatMode.Restart,
+                                ),
+                                label = "rotation",
+                            )
+                            ProfileShape(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer { rotationZ = rotation },
+                            )
+                            Image(
+                                painter = painterResource(R.drawable.github_avatar),
+                                contentDescription = stringResource(R.string.about_profile),
+                                contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(112.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                                    .border(
+                                        width = 3.dp,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        shape = CircleShape,
+                                    ),
                             )
                         }
                         Text(

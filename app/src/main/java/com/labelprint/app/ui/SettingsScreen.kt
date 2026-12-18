@@ -183,20 +183,26 @@ fun SettingsScreen(
                         .widthIn(max = 720.dp)
                         .fillMaxWidth()
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
                     topBar()
                     Spacer(modifier = Modifier.height(12.dp))
-                    PreviewCard(
-                        model = model,
-                        onAddPdf = onAddPdf,
+                    Column(
                         modifier = Modifier
+                            .weight(1f)
                             .fillMaxWidth()
-                            .height(this@BoxWithConstraints.maxHeight * 0.55f),
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    tabContent()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        PreviewCard(
+                            model = model,
+                            onAddPdf = onAddPdf,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(this@BoxWithConstraints.maxHeight * 0.55f),
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        tabContent()
+                    }
                 }
             }
         }
@@ -313,7 +319,7 @@ private fun SettingsTopBar(
         ) {
             Row(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxHeight()
                     .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -496,7 +502,7 @@ private fun SectionHeader(
         ) {
             Row(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxHeight()
                     .padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

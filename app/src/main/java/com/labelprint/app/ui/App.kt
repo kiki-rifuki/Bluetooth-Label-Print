@@ -376,7 +376,7 @@ private fun HomeHeader(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = stringResource(R.string.app_name),
+                    text = stringResource(R.string.home_header),
                     style = MaterialTheme.typography.headlineMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Labelprint</string>
+    <string name="home_header">PrintLabel</string>
 
     <string name="action_add_pdf">Tambah PDF</string>
     <string name="action_add">Tambah</string>

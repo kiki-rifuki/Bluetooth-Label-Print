@@ -56,6 +56,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var preview by mutableStateOf<Bitmap?>(null)
         private set
 
+    var originalPreview by mutableStateOf<Bitmap?>(null)
+        private set
+
     var filesLoading by mutableStateOf(false)
         private set
 
@@ -80,6 +83,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var saveJob: Job? = null
     private var previewPage: Bitmap? = null
     private var previewPageUri: String? = null
+    @Volatile
+    private var originalPreviewUri: String? = null
     @Volatile
     private var cancelRequested = false
 
@@ -216,6 +221,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             previewPage?.recycle()
             previewPage = null
             previewPageUri = null
+            originalPreview?.recycle()
+            originalPreview = null
+            originalPreviewUri = null
             return
         }
         val current = settings
@@ -231,10 +239,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         val cell = PdfLabels.cells(page.width, page.height, current).firstOrNull()
                             ?: return@runCatching null
                         val bytes = PdfLabels.labelBytes(page, cell, current)
-                        PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
+                        val processed = PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
+                        val original = if (originalPreviewUri != uri.toString()) {
+                            page.copy(Bitmap.Config.ARGB_8888, false)
+                        } else {
+                            null
+                        }
+                        processed to original
                     }.getOrNull()
                 }
-                if (generation == previewGeneration) preview = next
+                if (generation == previewGeneration) {
+                    preview = next?.first
+                    next?.second?.let { original ->
+                        val previous = originalPreview
+                        originalPreview = original
+                        originalPreviewUri = uri.toString()
+                        previous?.recycle()
+                    }
+                }
             } finally {
                 if (generation == previewGeneration) previewLoading = false
             }

@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.R
 import com.labelprint.app.data.PrinterOption
@@ -214,6 +215,13 @@ fun groupShape(index: Int, count: Int): RoundedCornerShape = when {
     else -> RoundedCornerShape(GroupInner)
 }
 
+fun groupCellShape(row: Int, rows: Int, col: Int, cols: Int): RoundedCornerShape = RoundedCornerShape(
+    topStart = if (row == 0 && col == 0) GroupOuter else GroupInner,
+    topEnd = if (row == 0 && col == cols - 1) GroupOuter else GroupInner,
+    bottomStart = if (row == rows - 1 && col == 0) GroupOuter else GroupInner,
+    bottomEnd = if (row == rows - 1 && col == cols - 1) GroupOuter else GroupInner,
+)
+
 @Composable
 fun <T> Segmented(
     options: List<Pair<T, String>>,
@@ -221,6 +229,7 @@ fun <T> Segmented(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     textStyle: TextStyle = MaterialTheme.typography.labelLarge,
+    itemHeight: Dp = 48.dp,
 ) {
     val motion = MaterialTheme.motionScheme
     Row(
@@ -263,7 +272,7 @@ fun <T> Segmented(
                 contentColor = contentColor,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp)
+                    .height(itemHeight)
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
@@ -271,8 +280,8 @@ fun <T> Segmented(
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 12.dp),
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -393,12 +402,17 @@ fun SheetActions(
     ) {
         Surface(
             onClick = onCancel,
-            shape = groupShape(0, 2),
+            shape = RoundedCornerShape(
+                topStart = GroupInner,
+                bottomStart = GroupOuter,
+                topEnd = GroupInner,
+                bottomEnd = GroupInner,
+            ),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .weight(1f)
-                .height(64.dp),
+                .height(48.dp),
         ) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -413,12 +427,17 @@ fun SheetActions(
         Surface(
             onClick = onApply,
             enabled = applyEnabled,
-            shape = groupShape(1, 2),
+            shape = RoundedCornerShape(
+                topStart = GroupInner,
+                bottomStart = GroupInner,
+                topEnd = GroupInner,
+                bottomEnd = GroupOuter,
+            ),
             color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .weight(1f)
-                .height(64.dp),
+                .height(48.dp),
         ) {
             Box(
                 modifier = Modifier.fillMaxSize(),

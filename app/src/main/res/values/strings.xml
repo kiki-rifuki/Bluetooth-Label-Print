@@ -43,7 +43,7 @@
     <string name="settings_section_preview">Preview</string>
     <string name="settings_preview">Preview label pertama</string>
     <string name="action_choose_printer">Pilih printer</string>
-    <string name="settings_preview_empty">Tambah PDF untuk melihat preview.</string>
+    <string name="settings_preview_empty">Preview PDF</string>
     <string name="preview_loading">Memuat preview…</string>
     <string name="preview_unavailable">Preview tidak tersedia untuk PDF ini.</string>
     <string name="preview_file_info">%1$s · %2$s</string>
@@ -70,18 +70,18 @@
     <string name="settings_section_crop">Potong PDF</string>
     <string name="settings_grid_cols">Kolom</string>
     <string name="settings_grid_rows">Baris</string>
-    <string name="settings_margin_mm">Margin halaman (mm)</string>
-    <string name="settings_spacing_mm">Jarak antar sel (mm)</string>
-    <string name="settings_crop_top">Potong atas per sel (mm)</string>
-    <string name="settings_crop_bottom">Potong bawah per sel (mm)</string>
-    <string name="settings_crop_left">Potong kiri per sel (mm)</string>
-    <string name="settings_crop_right">Potong kanan per sel (mm)</string>
+    <string name="settings_margin_mm">Margin</string>
+    <string name="settings_spacing_mm">Jarak sel</string>
+    <string name="settings_crop_top">Potong atas</string>
+    <string name="settings_crop_bottom">Potong bawah</string>
+    <string name="settings_crop_left">Potong kiri</string>
+    <string name="settings_crop_right">Potong kanan</string>
     <string name="settings_skip_empty">Lewati sel kosong</string>
     <string name="settings_crop_card_title">Grid &amp; pemotongan sel</string>
     <string name="settings_crop_action">Potong</string>
     <string name="settings_crop_desc">Atur grid kolom, baris, margin, dan pemotongan tiap sel.</string>
     <string name="settings_crop_summary">%1$d×%2$d sel · Margin %3$d mm</string>
-    <string name="settings_template_save">Simpan template</string>
+    <string name="settings_template_save">Simpan Template</string>
     <string name="settings_template_empty">Belum ada template</string>
     <string name="settings_template_name">Nama template</string>
     <string name="settings_template_default">Template %1$d</string>
@@ -89,7 +89,9 @@
     <string name="settings_template_apply">Pakai template %1$s</string>
 
     <string name="settings_section_bitmap">Bitmap</string>
-    <string name="settings_bitmap_mode">Mode bitmap</string>
+    <string name="settings_bitmap_mode">Mode Bitmap</string>
+    <string name="settings_bitmap_original">Asli</string>
+    <string name="settings_bitmap_result">Hasil</string>
     <string name="settings_mode_threshold">Threshold</string>
     <string name="settings_mode_dither">Dither</string>
     <string name="settings_threshold">Nilai threshold</string>
@@ -99,8 +101,8 @@
     <string name="settings_scale">Skala</string>
     <string name="settings_scale_fit">Muat (fit)</string>
     <string name="settings_scale_fill">Penuh (fill)</string>
-    <string name="settings_offset_x">Offset X (dot)</string>
-    <string name="settings_offset_y">Offset Y (dot)</string>
+    <string name="settings_offset_x">Offset X</string>
+    <string name="settings_offset_y">Offset Y</string>
     <string name="settings_transform_title">Rotasi, skala &amp; offset</string>
     <string name="settings_transform_desc">Sesuaikan orientasi dan posisi cetak pada kertas termal.</string>
     <string name="settings_transform_action">Atur</string>

@@ -75,15 +75,15 @@ private val AppTypography = Typography(
     titleLarge = TextStyle(
         fontFamily = InstrumentSans,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
     ),
     titleMedium = TextStyle(
         fontFamily = PlusJakartaSans,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
+        fontSize = 18.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.15.sp,
+        letterSpacing = 0.1.sp,
     ),
     titleSmall = TextStyle(
         fontFamily = PlusJakartaSans,
@@ -116,8 +116,8 @@ private val AppTypography = Typography(
     labelLarge = TextStyle(
         fontFamily = PlusJakartaSans,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
         letterSpacing = 0.1.sp,
     ),
     labelMedium = TextStyle(
@@ -154,7 +154,7 @@ private val seedHue = Random.nextInt(360).toFloat()
 
 internal fun labelprintColorScheme(seedHue: Float, dark: Boolean): ColorScheme {
     val hue = ((seedHue % 360f) + 360f) % 360f
-    val tertiaryHue = (hue + 60f) % 360f
+    val tertiaryHue = (hue + 56f) % 360f
     fun tone(h: Float, saturation: Float, lightness: Float): Color =
         Color.hsl(h, saturation, lightness)
 
@@ -198,35 +198,35 @@ internal fun labelprintColorScheme(seedHue: Float, dark: Boolean): ColorScheme {
         )
     } else {
         lightColorScheme(
-            primary = tone(hue, 0.55f, 0.30f),
-            onPrimary = tone(hue, 0.70f, 0.98f),
-            primaryContainer = tone(hue, 0.55f, 0.88f),
-            onPrimaryContainer = tone(hue, 0.55f, 0.22f),
-            secondary = tone(hue, 0.25f, 0.34f),
-            onSecondary = tone(hue, 0.25f, 0.98f),
-            secondaryContainer = tone(hue, 0.25f, 0.88f),
-            onSecondaryContainer = tone(hue, 0.25f, 0.22f),
+            primary = tone(hue, 0.53f, 0.30f),
+            onPrimary = tone(hue, 0.65f, 0.98f),
+            primaryContainer = tone(hue, 0.78f, 0.82f),
+            onPrimaryContainer = tone(hue, 0.65f, 0.10f),
+            secondary = tone(hue, 0.35f, 0.34f),
+            onSecondary = tone(hue, 0.35f, 0.98f),
+            secondaryContainer = tone(hue, 0.33f, 0.85f),
+            onSecondaryContainer = tone(hue, 0.55f, 0.12f),
             tertiary = tone(tertiaryHue, 0.55f, 0.30f),
             onTertiary = tone(tertiaryHue, 0.60f, 0.98f),
-            tertiaryContainer = tone(tertiaryHue, 0.50f, 0.88f),
-            onTertiaryContainer = tone(tertiaryHue, 0.50f, 0.22f),
+            tertiaryContainer = tone(tertiaryHue, 0.66f, 0.91f),
+            onTertiaryContainer = tone(tertiaryHue, 0.50f, 0.18f),
             error = Color(0xFFBA1A1A),
             onError = Color.White,
             errorContainer = Color(0xFFFFDAD6),
             onErrorContainer = Color(0xFF410002),
-            background = tone(hue, 0.40f, 0.985f),
-            onBackground = tone(hue, 0.14f, 0.10f),
-            surface = tone(hue, 0.40f, 0.985f),
-            onSurface = tone(hue, 0.14f, 0.10f),
-            surfaceVariant = tone(hue, 0.22f, 0.89f),
-            onSurfaceVariant = tone(hue, 0.14f, 0.30f),
-            surfaceDim = tone(hue, 0.30f, 0.87f),
-            surfaceBright = tone(hue, 0.40f, 0.985f),
+            background = tone(hue, 0.43f, 0.973f),
+            onBackground = tone(hue, 0.14f, 0.104f),
+            surface = tone(hue, 0.43f, 0.973f),
+            onSurface = tone(hue, 0.14f, 0.104f),
+            surfaceVariant = tone(hue, 0.22f, 0.88f),
+            onSurfaceVariant = tone(hue, 0.10f, 0.31f),
+            surfaceDim = tone(hue, 0.25f, 0.87f),
+            surfaceBright = tone(hue, 0.43f, 0.973f),
             surfaceContainerLowest = Color.White,
-            surfaceContainerLow = tone(hue, 0.35f, 0.96f),
-            surfaceContainer = tone(hue, 0.32f, 0.93f),
-            surfaceContainerHigh = tone(hue, 0.28f, 0.91f),
-            surfaceContainerHighest = tone(hue, 0.22f, 0.89f),
+            surfaceContainerLow = tone(hue, 0.30f, 0.96f),
+            surfaceContainer = tone(hue, 0.22f, 0.929f),
+            surfaceContainerHigh = tone(hue, 0.19f, 0.908f),
+            surfaceContainerHighest = tone(hue, 0.19f, 0.855f),
             outline = tone(hue, 0.14f, 0.45f),
             outlineVariant = tone(hue, 0.18f, 0.78f),
             inverseSurface = tone(hue, 0.16f, 0.20f),

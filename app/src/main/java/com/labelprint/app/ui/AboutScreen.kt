@@ -1,56 +1,36 @@
 package com.labelprint.app.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.labelprint.app.BuildConfig
 import com.labelprint.app.R
@@ -58,15 +38,12 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private const val GITHUB_NAME = "riprip"
 private const val GITHUB_LOGIN = "kiki-rifuki"
 private const val GITHUB_PROFILE_URL = "https://github.com/kiki-rifuki"
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val uriHandler = LocalUriHandler.current
-    val motion = MaterialTheme.motionScheme
-    var showLinks by rememberSaveable { mutableStateOf(false) }
     val openLink: (String) -> Unit = { url ->
         runCatching { uriHandler.openUri(url) }
     }
@@ -82,163 +59,164 @@ fun AboutScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .widthIn(max = 720.dp)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
+                    Surface(
+                        onClick = onBack,
+                        shape = groupShape(0, 2),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(64.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
                     }
-                    Text(
-                        text = stringResource(R.string.about_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
-
-                val visibleState = remember {
-                    MutableTransitionState(false).apply { targetState = true }
-                }
-                AnimatedVisibility(
-                    visibleState = visibleState,
-                    enter = fadeIn(motion.defaultEffectsSpec()) +
-                        scaleIn(motion.defaultSpatialSpec(), initialScale = 0.92f),
-                ) {
-                    ProfileCard()
+                    Surface(
+                        shape = groupShape(1, 2),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(64.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.about_title),
+                                style = MaterialTheme.typography.headlineMedium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
 
                 Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = CardShape,
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                 ) {
                     Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
                         Box(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.size(180.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            PillButton(
-                                onClick = { openLink(BuildConfig.GITHUB_REPO_URL) },
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ) {
-                                Text(
-                                    text = if (BuildConfig.PRE_RELEASE_NUMBER.isBlank()) {
-                                        stringResource(
-                                            R.string.about_version,
-                                            BuildConfig.VERSION_NAME,
-                                        )
-                                    } else {
-                                        stringResource(
-                                            R.string.about_version_prerelease,
-                                            BuildConfig.VERSION_NAME,
-                                            BuildConfig.PRE_RELEASE_NUMBER,
-                                        )
-                                    },
-                                    style = MonoTextStyle,
-                                )
-                            }
+                            ProfileShape(modifier = Modifier.fillMaxSize())
+                            Box(
+                                modifier = Modifier
+                                    .size(112.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                            )
                         }
                         Text(
-                            text = BuildConfig.GITHUB_DESCRIPTION,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = GITHUB_LOGIN,
+                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 20.dp),
                         )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        PillButton(
-                            onClick = { showLinks = true },
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_github),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.about_github_action),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
                     }
+                }
+
+                Surface(
+                    shape = DockShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 18.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = if (BuildConfig.PRE_RELEASE_NUMBER.isBlank()) {
+                                stringResource(R.string.about_version, BuildConfig.VERSION_NAME)
+                            } else {
+                                stringResource(
+                                    R.string.about_version_prerelease,
+                                    BuildConfig.VERSION_NAME,
+                                    BuildConfig.PRE_RELEASE_NUMBER,
+                                )
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    AboutLink(
+                        text = stringResource(R.string.about_github_repo),
+                        onClick = { openLink(BuildConfig.GITHUB_REPO_URL) },
+                        shape = groupShape(0, 2),
+                        modifier = Modifier.weight(1f),
+                    )
+                    AboutLink(
+                        text = stringResource(R.string.about_contributor, GITHUB_LOGIN),
+                        onClick = { openLink(GITHUB_PROFILE_URL) },
+                        shape = groupShape(1, 2),
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
     }
-
-    if (showLinks) {
-        GitHubLinksSheet(
-            onOpen = { url ->
-                openLink(url)
-                showLinks = false
-            },
-            onDismiss = { showLinks = false },
-        )
-    }
 }
 
 @Composable
-private fun ProfileCard() {
+private fun AboutLink(
+    text: String,
+    onClick: () -> Unit,
+    shape: RoundedCornerShape,
+    modifier: Modifier = Modifier,
+) {
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        shape = shape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier.height(96.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier.size(148.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                ProfileShape(modifier = Modifier.fillMaxSize())
-                Image(
-                    painter = painterResource(R.drawable.github_avatar),
-                    contentDescription = stringResource(R.string.about_profile),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(92.dp)
-                        .clip(CircleShape)
-                        .border(
-                            width = 3.dp,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            shape = CircleShape,
-                        ),
-                )
-            }
             Text(
-                text = GITHUB_NAME,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 16.dp),
-            )
-            Text(
-                text = "@$GITHUB_LOGIN",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
             )
         }
     }
@@ -271,92 +249,5 @@ private fun ProfileShape(modifier: Modifier = Modifier) {
         }
         path.close()
         drawPath(path = path, color = color)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun GitHubLinksSheet(
-    onOpen: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 2.dp,
-        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
-        dragHandle = null,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            SheetHandle()
-            SheetHeader(
-                title = stringResource(R.string.about_github_links),
-                description = stringResource(R.string.about_github_desc),
-                onClose = onDismiss,
-            )
-            GitHubLinkRow(
-                label = stringResource(R.string.about_profile),
-                onClick = { onOpen(GITHUB_PROFILE_URL) },
-            )
-            GitHubLinkRow(
-                label = stringResource(R.string.about_repo),
-                onClick = { onOpen(BuildConfig.GITHUB_REPO_URL) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun GitHubLinkRow(
-    label: String,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_github),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
     }
 }

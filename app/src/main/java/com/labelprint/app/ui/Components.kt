@@ -195,6 +195,25 @@ private fun StepperButton(
     }
 }
 
+fun groupShape(index: Int, count: Int): RoundedCornerShape = when {
+    count <= 1 -> RoundedCornerShape(GroupOuter)
+    index == 0 -> RoundedCornerShape(
+        topStart = GroupOuter,
+        bottomStart = GroupOuter,
+        topEnd = GroupInner,
+        bottomEnd = GroupInner,
+    )
+
+    index == count - 1 -> RoundedCornerShape(
+        topStart = GroupInner,
+        bottomStart = GroupInner,
+        topEnd = GroupOuter,
+        bottomEnd = GroupOuter,
+    )
+
+    else -> RoundedCornerShape(GroupInner)
+}
+
 @Composable
 fun <T> Segmented(
     options: List<Pair<T, String>>,
@@ -212,25 +231,7 @@ fun <T> Segmented(
     ) {
         options.forEachIndexed { index, (value, label) ->
             val active = value == selected
-            val last = options.lastIndex
-            val shape = when {
-                index == 0 && index == last -> CircleShape
-                index == 0 -> RoundedCornerShape(
-                    topStart = 24.dp,
-                    bottomStart = 24.dp,
-                    topEnd = 8.dp,
-                    bottomEnd = 8.dp,
-                )
-
-                index == last -> RoundedCornerShape(
-                    topStart = 8.dp,
-                    bottomStart = 8.dp,
-                    topEnd = 24.dp,
-                    bottomEnd = 24.dp,
-                )
-
-                else -> RoundedCornerShape(8.dp)
-            }
+            val shape = groupShape(index, options.size)
             val containerColor by animateColorAsState(
                 targetValue = if (active) {
                     MaterialTheme.colorScheme.primary
@@ -387,29 +388,47 @@ fun SheetActions(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(GroupGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PillButton(
+        Surface(
             onClick = onCancel,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            shape = groupShape(0, 2),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .weight(1f)
+                .height(64.dp),
         ) {
-            Text(
-                text = stringResource(R.string.action_cancel),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
         }
-        PillButton(
+        Surface(
             onClick = onApply,
             enabled = applyEnabled,
-            containerColor = MaterialTheme.colorScheme.primary,
+            shape = groupShape(1, 2),
+            color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier
+                .weight(1f)
+                .height(64.dp),
         ) {
-            Text(
-                text = stringResource(R.string.action_apply),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.action_apply),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
         }
     }
 }

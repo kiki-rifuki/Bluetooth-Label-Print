@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,11 +31,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,8 +50,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
@@ -85,10 +92,10 @@ import com.labelprint.app.data.PrinterSettings
 import com.labelprint.app.data.ScaleMode
 import kotlin.math.roundToInt
 
-private enum class SettingsTab(val titleRes: Int, val iconRes: Int) {
-    Label(R.string.settings_section_label, R.drawable.ic_description),
-    Crop(R.string.settings_section_crop, R.drawable.ic_crop),
-    Bitmap(R.string.settings_section_bitmap, R.drawable.ic_tune),
+private enum class SettingsTab(val titleRes: Int) {
+    Label(R.string.settings_section_label),
+    Crop(R.string.settings_tab_crop),
+    Bitmap(R.string.settings_section_bitmap),
 }
 
 @Composable
@@ -96,6 +103,7 @@ fun SettingsScreen(
     model: AppViewModel,
     snackbar: SnackbarHostState,
     onBack: () -> Unit,
+    onOpenPrinter: () -> Unit,
     onAddPdf: () -> Unit,
 ) {
     val settings = model.settings
@@ -110,29 +118,6 @@ fun SettingsScreen(
         modifier = Modifier.imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            ShortNavigationBar {
-                SettingsTab.entries.forEachIndexed { index, item ->
-                    ShortNavigationBarItem(
-                        selected = index == tabIndex,
-                        onClick = { tabIndex = index },
-                        icon = {
-                            Icon(
-                                painter = painterResource(item.iconRes),
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = stringResource(item.titleRes),
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        },
-                    )
-                }
-            }
-        },
     ) { padding ->
         BoxWithConstraints(
             modifier = Modifier
@@ -141,101 +126,77 @@ fun SettingsScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             val wide = maxWidth >= 700.dp
-            Column(
-                modifier = Modifier
-                    .widthIn(max = if (wide) 1080.dp else 640.dp)
-                    .fillMaxWidth()
-                    .fillMaxSize(),
-            ) {
-                Row(
+            val topBar: @Composable () -> Unit = {
+                SettingsTopBar(
+                    tab = tab,
+                    onPickTab = { tabIndex = it },
+                    onBack = onBack,
+                    onOpenPrinter = onOpenPrinter,
+                )
+            }
+            val tabContent: @Composable () -> Unit = {
+                SettingsTabContent(
+                    tab = tab,
+                    model = model,
+                    motion = motion,
+                    onApply = onBack,
+                    onOpenCrop = { showCrop = true },
+                    onTransform = { showTransform = true },
+                )
+            }
+            if (wide) {
+                Column(
                     modifier = Modifier
+                        .widthIn(max = 1080.dp)
                         .fillMaxWidth()
-                        .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .fillMaxSize()
+                        .padding(16.dp),
                 ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.action_settings),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 4.dp),
-                    )
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.label_size_badge,
-                                settings.labelWidthMm,
-                                settings.labelHeightMm,
-                            ),
-                            style = MonoTextStyle,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        )
-                    }
-                }
-
-                if (wide) {
+                    topBar()
+                    Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         PreviewCard(
                             model = model,
                             onAddPdf = onAddPdf,
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight()
-                                .padding(start = 16.dp),
+                                .fillMaxHeight(),
                         )
-                        SettingsTabContent(
-                            tab = tab,
-                            model = model,
-                            motion = motion,
-                            onOpenCrop = { showCrop = true },
-                            onSaveTemplate = { showSaveTemplate = true },
-                            onOpenTransform = { showTransform = true },
+                        Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .padding(end = 16.dp, bottom = 16.dp),
-                        )
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            tabContent()
+                        }
                     }
-                } else {
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 720.dp)
+                        .fillMaxWidth()
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                ) {
+                    topBar()
+                    Spacer(modifier = Modifier.height(12.dp))
                     PreviewCard(
                         model = model,
                         onAddPdf = onAddPdf,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f)
-                            .padding(horizontal = 16.dp),
+                            .height(this@BoxWithConstraints.maxHeight * 0.55f),
                     )
-                    SettingsTabContent(
-                        tab = tab,
-                        model = model,
-                        motion = motion,
-                        onOpenCrop = { showCrop = true },
-                        onSaveTemplate = { showSaveTemplate = true },
-                        onOpenTransform = { showTransform = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    tabContent()
                 }
             }
         }
@@ -244,10 +205,14 @@ fun SettingsScreen(
     if (showCrop) {
         CropSheet(
             settings = settings,
+            templates = model.cropTemplates,
             onApply = {
                 model.updateSettings(it)
                 showCrop = false
             },
+            onSaveTemplate = { showSaveTemplate = true },
+            onApplyTemplate = model::applyCropTemplate,
+            onDeleteTemplate = model::deleteCropTemplate,
             onDismiss = { showCrop = false },
         )
     }
@@ -277,13 +242,183 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsTopBar(
+    tab: SettingsTab,
+    onPickTab: (Int) -> Unit,
+    onBack: () -> Unit,
+    onOpenPrinter: () -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Surface(
+            onClick = onBack,
+            shape = groupShape(0, 3),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(64.dp),
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.action_back),
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            Surface(
+                onClick = { menuOpen = true },
+                shape = groupShape(1, 3),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(tab.titleRes),
+                            style = MaterialTheme.typography.headlineMedium,
+                            maxLines = 1,
+                        )
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                }
+            }
+        }
+        Surface(
+            onClick = onOpenPrinter,
+            shape = groupShape(2, 3),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.height(64.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_bluetooth),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(R.string.action_connect),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+
+    if (menuOpen) {
+        PageSwitchSheet(
+            current = tab,
+            onPick = { index ->
+                onPickTab(index)
+                menuOpen = false
+            },
+            onDismiss = { menuOpen = false },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PageSwitchSheet(
+    current: SettingsTab,
+    onPick: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 2.dp,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
+        dragHandle = null,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_page_switch_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(GroupGap)) {
+                SettingsTab.entries.forEachIndexed { index, item ->
+                    val active = item == current
+                    Surface(
+                        onClick = { onPick(index) },
+                        shape = groupShape(index, SettingsTab.entries.size),
+                        color = if (active) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        },
+                        contentColor = if (active) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(item.titleRes),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SettingsTabContent(
     tab: SettingsTab,
     model: AppViewModel,
     motion: androidx.compose.material3.MotionScheme,
+    onApply: () -> Unit,
     onOpenCrop: () -> Unit,
-    onSaveTemplate: () -> Unit,
-    onOpenTransform: () -> Unit,
+    onTransform: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val settings = model.settings
@@ -291,38 +426,92 @@ private fun SettingsTabContent(
         targetState = tab,
         modifier = modifier,
         transitionSpec = {
-            val forward = targetState.ordinal > initialState.ordinal
-            val spatial = motion.defaultSpatialSpec<IntOffset>()
+            val spatial = motion.defaultSpatialSpec<Float>()
             val effects = motion.defaultEffectsSpec<Float>()
-            val enter = slideInHorizontally(spatial) { width ->
-                if (forward) width / 4 else -width / 4
-            } + fadeIn(effects)
-            val exit = slideOutHorizontally(spatial) { width ->
-                if (forward) -width / 4 else width / 4
-            } + fadeOut(effects)
-            enter togetherWith exit
+            (fadeIn(effects) + scaleIn(spatial, initialScale = 0.98f)) togetherWith
+                (fadeOut(effects) + scaleOut(spatial, targetScale = 0.98f))
         },
         label = "settingsTab",
     ) { current ->
         when (current) {
-            SettingsTab.Label -> LabelSettings(settings) {
-                model.updateSettings(it)
-            }
+            SettingsTab.Label -> LabelSettings(
+                settings = settings,
+                onSettings = { model.updateSettings(it) },
+                onApply = onApply,
+            )
 
             SettingsTab.Crop -> CropSettings(
                 settings = settings,
-                templates = model.cropTemplates,
+                onSettings = { model.updateSettings(it) },
                 onOpenCrop = onOpenCrop,
-                onSaveTemplate = onSaveTemplate,
-                onApplyTemplate = model::applyCropTemplate,
-                onDeleteTemplate = model::deleteCropTemplate,
+                onApply = onApply,
             )
 
             SettingsTab.Bitmap -> BitmapSettings(
                 settings = settings,
                 onSettings = { model.updateSettings(it) },
-                onOpenTransform = onOpenTransform,
+                onOpenTransform = onTransform,
             )
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    onApply: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Surface(
+            shape = groupShape(0, 2),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .weight(1f)
+                .height(64.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Surface(
+            onClick = onApply,
+            shape = groupShape(1, 2),
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.height(64.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(R.string.action_apply_short),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
@@ -331,55 +520,54 @@ private fun SettingsTabContent(
 private fun LabelSettings(
     settings: PrinterSettings,
     onSettings: (PrinterSettings) -> Unit,
+    onApply: () -> Unit,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    Column(
         modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField(
-                    label = stringResource(R.string.settings_width),
-                    value = settings.labelWidthMm,
-                    range = PrinterSettings.WIDTH_RANGE,
-                    onValueChange = { onSettings(settings.copy(labelWidthMm = it)) },
-                    modifier = Modifier.weight(1f),
-                )
-                NumberField(
-                    label = stringResource(R.string.settings_height),
-                    value = settings.labelHeightMm,
-                    range = PrinterSettings.HEIGHT_RANGE,
-                    onValueChange = { onSettings(settings.copy(labelHeightMm = it)) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField(
-                    label = stringResource(R.string.settings_gap),
-                    value = settings.gapMm,
-                    range = PrinterSettings.GAP_RANGE,
-                    onValueChange = { onSettings(settings.copy(gapMm = it)) },
-                    modifier = Modifier.weight(1f),
-                )
-                NumberField(
-                    label = stringResource(R.string.settings_density),
-                    value = settings.density,
-                    range = PrinterSettings.DENSITY_RANGE,
-                    onValueChange = { onSettings(settings.copy(density = it)) },
-                    modifier = Modifier.weight(1f),
-                )
-                NumberField(
-                    label = stringResource(R.string.settings_speed),
-                    value = settings.speed,
-                    range = PrinterSettings.SPEED_RANGE,
-                    onValueChange = { onSettings(settings.copy(speed = it)) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+        SectionHeader(
+            title = stringResource(R.string.settings_label_heading),
+            onApply = onApply,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            NumberField(
+                label = stringResource(R.string.settings_width_short),
+                value = settings.labelWidthMm,
+                range = PrinterSettings.WIDTH_RANGE,
+                onValueChange = { onSettings(settings.copy(labelWidthMm = it)) },
+                modifier = Modifier.weight(1f),
+            )
+            NumberField(
+                label = stringResource(R.string.settings_height_short),
+                value = settings.labelHeightMm,
+                range = PrinterSettings.HEIGHT_RANGE,
+                onValueChange = { onSettings(settings.copy(labelHeightMm = it)) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            NumberField(
+                label = stringResource(R.string.settings_gap_short),
+                value = settings.gapMm,
+                range = PrinterSettings.GAP_RANGE,
+                onValueChange = { onSettings(settings.copy(gapMm = it)) },
+                modifier = Modifier.weight(1f),
+            )
+            NumberField(
+                label = stringResource(R.string.settings_density),
+                value = settings.density,
+                range = PrinterSettings.DENSITY_RANGE,
+                onValueChange = { onSettings(settings.copy(density = it)) },
+                modifier = Modifier.weight(1f),
+            )
+            NumberField(
+                label = stringResource(R.string.settings_speed),
+                value = settings.speed,
+                range = PrinterSettings.SPEED_RANGE,
+                onValueChange = { onSettings(settings.copy(speed = it)) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
@@ -387,96 +575,76 @@ private fun LabelSettings(
 @Composable
 private fun CropSettings(
     settings: PrinterSettings,
-    templates: List<CropTemplate>,
+    onSettings: (PrinterSettings) -> Unit,
     onOpenCrop: () -> Unit,
-    onSaveTemplate: () -> Unit,
-    onApplyTemplate: (CropTemplate) -> Unit,
-    onDeleteTemplate: (Long) -> Unit,
+    onApply: () -> Unit,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    Column(
         modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        SectionHeader(
+            title = stringResource(R.string.settings_section_crop),
+            onApply = onApply,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            NumberField(
+                label = stringResource(R.string.settings_grid_cols),
+                value = settings.gridCols,
+                range = PrinterSettings.GRID_RANGE,
+                onValueChange = { onSettings(settings.copy(gridCols = it)) },
+                modifier = Modifier.weight(1f),
+            )
+            NumberField(
+                label = stringResource(R.string.settings_grid_rows),
+                value = settings.gridRows,
+                range = PrinterSettings.GRID_RANGE,
+                onValueChange = { onSettings(settings.copy(gridRows = it)) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            Surface(
+                onClick = onOpenCrop,
+                shape = groupShape(0, 2),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(64.dp),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
                     Text(
-                        text = stringResource(R.string.settings_crop_card_title),
+                        text = stringResource(R.string.settings_more_setting),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = cropSummary(settings),
-                        style = MaterialTheme.typography.bodySmall.merge(TabularTextStyle),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                PillButton(
-                    onClick = onOpenCrop,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_crop),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.settings_crop_action),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PillButton(
-                    onClick = onSaveTemplate,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_template_save),
-                        style = MaterialTheme.typography.labelLarge,
                         maxLines = 1,
                     )
                 }
-                if (templates.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.settings_template_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp),
+            }
+            Surface(
+                onClick = onOpenCrop,
+                shape = groupShape(1, 2),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(64.dp),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_description),
+                        contentDescription = stringResource(R.string.settings_more_setting),
+                        modifier = Modifier.size(24.dp),
                     )
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        templates.forEach { template ->
-                            TemplateChip(
-                                template = template,
-                                onApply = { onApplyTemplate(template) },
-                                onDelete = { onDeleteTemplate(template.id) },
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -489,40 +657,44 @@ private fun TemplateChip(
     onApply: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(GroupGap),
     ) {
-        Row(
-            modifier = Modifier.heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            onClick = onApply,
+            shape = groupShape(0, 2),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.height(48.dp),
         ) {
-            Surface(
-                onClick = onApply,
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.heightIn(min = 48.dp),
+            Box(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = template.name,
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .widthIn(max = 140.dp)
-                        .padding(start = 16.dp, end = 4.dp),
+                    modifier = Modifier.widthIn(max = 140.dp),
                 )
             }
-            IconButton(
-                onClick = onDelete,
-                modifier = Modifier.size(48.dp),
+        }
+        Surface(
+            onClick = onDelete,
+            shape = groupShape(1, 2),
+            color = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.size(48.dp),
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.settings_template_delete, template.name),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -602,110 +774,110 @@ private fun BitmapSettings(
     onSettings: (PrinterSettings) -> Unit,
     onOpenTransform: () -> Unit,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    Column(
         modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_bitmap_mode),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Segmented(
-                    options = BitmapMode.entries.map { it to bitmapModeLabel(it) },
-                    selected = settings.bitmapMode,
-                    onSelect = { onSettings(settings.copy(bitmapMode = it)) },
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_threshold),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Text(
-                            text = settings.threshold.toString(),
-                            style = MonoTextStyle,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
-                    }
-                }
-                Slider(
-                    value = settings.threshold.toFloat(),
-                    onValueChange = {
-                        onSettings(settings.copy(threshold = it.roundToInt()))
-                    },
-                    valueRange = 0f..255f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        activeTickColor = Color.Transparent,
-                        inactiveTickColor = Color.Transparent,
-                    ),
-                )
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            SettingSwitch(
-                label = stringResource(R.string.settings_invert),
-                checked = settings.invert,
-                onCheckedChange = { onSettings(settings.copy(invert = it)) },
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.settings_bitmap_mode),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Segmented(
+                options = BitmapMode.entries.map { it to bitmapModeLabel(it) },
+                selected = settings.bitmapMode,
+                onSelect = { onSettings(settings.copy(bitmapMode = it)) },
+            )
+        }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.settings_threshold),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
                     Text(
-                        text = stringResource(R.string.settings_transform_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = transformSummary(settings),
-                        style = MaterialTheme.typography.bodySmall.merge(TabularTextStyle),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
+                        text = settings.threshold.toString(),
+                        style = MonoTextStyle,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
-                PillButton(
-                    onClick = onOpenTransform,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
+            }
+            Slider(
+                value = settings.threshold.toFloat(),
+                onValueChange = {
+                    onSettings(settings.copy(threshold = it.roundToInt()))
+                },
+                valueRange = 0f..255f,
+                colors = SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color.Transparent,
+                ),
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Surface(
+                onClick = { onSettings(settings.copy(invert = !settings.invert)) },
+                shape = groupShape(0, 2),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(64.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (settings.invert) {
+                                R.string.settings_invert_on
+                            } else {
+                                R.string.settings_invert_off
+                            }
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                    )
+                }
+            }
+            Surface(
+                onClick = onOpenTransform,
+                shape = groupShape(1, 2),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(64.dp),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_tune),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.settings_transform_action),
-                        style = MaterialTheme.typography.labelLarge,
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = stringResource(R.string.settings_transform_title),
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
@@ -892,7 +1064,11 @@ private fun PreviewCard(
 @Composable
 private fun CropSheet(
     settings: PrinterSettings,
+    templates: List<CropTemplate>,
     onApply: (PrinterSettings) -> Unit,
+    onSaveTemplate: () -> Unit,
+    onApplyTemplate: (CropTemplate) -> Unit,
+    onDeleteTemplate: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -913,33 +1089,20 @@ private fun CropSheet(
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .imePadding()
-                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SheetHandle()
-            SheetHeader(
-                title = stringResource(R.string.settings_section_crop),
-                description = stringResource(R.string.settings_crop_desc),
-                onClose = onDismiss,
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField(
-                    label = stringResource(R.string.settings_grid_cols),
-                    value = draft.gridCols,
-                    range = PrinterSettings.GRID_RANGE,
-                    onValueChange = { draft = draft.copy(gridCols = it) },
-                    modifier = Modifier.weight(1f),
-                )
-                NumberField(
-                    label = stringResource(R.string.settings_grid_rows),
-                    value = draft.gridRows,
-                    range = PrinterSettings.GRID_RANGE,
-                    onValueChange = { draft = draft.copy(gridRows = it) },
-                    modifier = Modifier.weight(1f),
+            Column(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                SheetHeader(
+                    title = stringResource(R.string.settings_more_setting),
+                    description = stringResource(R.string.settings_crop_desc),
+                    onClose = onDismiss,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) {
                 NumberField(
                     label = stringResource(R.string.settings_margin_mm),
                     value = draft.cropMarginMm,
@@ -955,7 +1118,7 @@ private fun CropSheet(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) {
                 NumberField(
                     label = stringResource(R.string.settings_crop_top),
                     value = draft.cropTopMm,
@@ -971,7 +1134,7 @@ private fun CropSheet(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(GroupGap)) {
                 NumberField(
                     label = stringResource(R.string.settings_crop_left),
                     value = draft.cropLeftMm,
@@ -992,6 +1155,57 @@ private fun CropSheet(
                 checked = draft.skipEmpty,
                 onCheckedChange = { draft = draft.copy(skipEmpty = it) },
             )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = stringResource(R.string.settings_template_heading),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            Surface(
+                onClick = onSaveTemplate,
+                shape = DockShape,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_template_save),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                    )
+                }
+            }
+            if (templates.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.settings_template_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(GroupGap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    templates.forEach { template ->
+                        TemplateChip(
+                            template = template,
+                            onApply = { onApplyTemplate(template) },
+                            onDelete = { onDeleteTemplate(template.id) },
+                        )
+                    }
+                }
+            }
             SheetActions(
                 onCancel = onDismiss,
                 onApply = { onApply(draft) },
@@ -1090,30 +1304,6 @@ private fun TransformSheet(
         }
     }
 }
-
-@Composable
-private fun cropSummary(settings: PrinterSettings): String {
-    val base = stringResource(
-        R.string.settings_crop_summary,
-        settings.gridCols,
-        settings.gridRows,
-        settings.cropMarginMm,
-    )
-    return if (settings.skipEmpty) {
-        base + " · " + stringResource(R.string.settings_skip_empty)
-    } else {
-        base
-    }
-}
-
-@Composable
-private fun transformSummary(settings: PrinterSettings): String = stringResource(
-    R.string.settings_transform_summary,
-    settings.rotation,
-    scaleModeLabel(settings.scaleMode),
-    settings.offsetXDots,
-    settings.offsetYDots,
-)
 
 @Composable
 private fun bitmapModeLabel(mode: BitmapMode): String = stringResource(

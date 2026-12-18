@@ -30,8 +30,8 @@ android {
         applicationId = "com.labelprint.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         buildConfigField("String", "GITHUB_DESCRIPTION", quoted(githubDescription))
         buildConfigField("String", "PRE_RELEASE_NUMBER", quoted(preReleaseNumber))
         buildConfigField(

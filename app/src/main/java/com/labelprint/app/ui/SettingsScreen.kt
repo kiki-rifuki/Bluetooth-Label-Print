@@ -530,44 +530,57 @@ private fun LabelSettings(
             title = stringResource(R.string.settings_label_heading),
             onApply = onApply,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            NumberField(
-                label = stringResource(R.string.settings_width_short),
-                value = settings.labelWidthMm,
-                range = PrinterSettings.WIDTH_RANGE,
-                onValueChange = { onSettings(settings.copy(labelWidthMm = it)) },
-                modifier = Modifier.weight(1f),
-            )
-            NumberField(
-                label = stringResource(R.string.settings_height_short),
-                value = settings.labelHeightMm,
-                range = PrinterSettings.HEIGHT_RANGE,
-                onValueChange = { onSettings(settings.copy(labelHeightMm = it)) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            NumberField(
-                label = stringResource(R.string.settings_gap_short),
-                value = settings.gapMm,
-                range = PrinterSettings.GAP_RANGE,
-                onValueChange = { onSettings(settings.copy(gapMm = it)) },
-                modifier = Modifier.weight(1f),
-            )
-            NumberField(
-                label = stringResource(R.string.settings_density),
-                value = settings.density,
-                range = PrinterSettings.DENSITY_RANGE,
-                onValueChange = { onSettings(settings.copy(density = it)) },
-                modifier = Modifier.weight(1f),
-            )
-            NumberField(
-                label = stringResource(R.string.settings_speed),
-                value = settings.speed,
-                range = PrinterSettings.SPEED_RANGE,
-                onValueChange = { onSettings(settings.copy(speed = it)) },
-                modifier = Modifier.weight(1f),
-            )
+        Surface(
+            shape = CardShape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumberField(
+                        label = stringResource(R.string.settings_width_short),
+                        value = settings.labelWidthMm,
+                        range = PrinterSettings.WIDTH_RANGE,
+                        onValueChange = { onSettings(settings.copy(labelWidthMm = it)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    NumberField(
+                        label = stringResource(R.string.settings_height_short),
+                        value = settings.labelHeightMm,
+                        range = PrinterSettings.HEIGHT_RANGE,
+                        onValueChange = { onSettings(settings.copy(labelHeightMm = it)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumberField(
+                        label = stringResource(R.string.settings_gap_short),
+                        value = settings.gapMm,
+                        range = PrinterSettings.GAP_RANGE,
+                        onValueChange = { onSettings(settings.copy(gapMm = it)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    NumberField(
+                        label = stringResource(R.string.settings_density),
+                        value = settings.density,
+                        range = PrinterSettings.DENSITY_RANGE,
+                        onValueChange = { onSettings(settings.copy(density = it)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    NumberField(
+                        label = stringResource(R.string.settings_speed),
+                        value = settings.speed,
+                        range = PrinterSettings.SPEED_RANGE,
+                        onValueChange = { onSettings(settings.copy(speed = it)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

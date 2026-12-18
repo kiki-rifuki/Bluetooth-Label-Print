@@ -39,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -112,9 +113,15 @@ fun App(model: AppViewModel) {
 
     LaunchedEffect(model.printState) {
         val state = model.printState
-        if (state is PrintState.Success) {
-            snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
-            model.consumePrintMessage()
+        when (state) {
+            is PrintState.Success -> {
+                snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
+                model.consumePrintMessage()
+            }
+            is PrintState.Failed -> {
+                snackbar.showSnackbar(context.getString(R.string.print_failed))
+            }
+            else -> { }
         }
     }
     LaunchedEffect(model.fileError) {
@@ -942,7 +949,7 @@ private fun AboutDockCard(
                     )
                 } else {
                     Icon(
-                        painter = painterResource(R.drawable.ic_github),
+                        imageVector = Icons.Default.Info,
                         contentDescription = stringResource(R.string.about_open),
                         modifier = Modifier.size(24.dp),
                     )

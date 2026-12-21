@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,8 +39,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -394,6 +398,7 @@ fun SheetActions(
     onCancel: () -> Unit,
     onApply: () -> Unit,
     applyEnabled: Boolean = true,
+    applyText: String? = null,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -444,10 +449,68 @@ fun SheetActions(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = stringResource(R.string.action_apply),
+                    text = applyText ?: stringResource(R.string.action_apply),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PrintStartSheet(
+    total: Int,
+    initialStart: Int,
+    onPrint: (startAt: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var start by rememberSaveable(total, initialStart) {
+        mutableIntStateOf(initialStart.coerceIn(1, total.coerceAtLeast(1)))
+    }
+    var startValid by rememberSaveable(total, initialStart) { mutableStateOf(true) }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 2.dp,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
+        dragHandle = null,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            SheetHandle()
+            SheetHeader(
+                title = stringResource(R.string.print_start_title),
+                description = stringResource(R.string.print_start_desc, total),
+                onClose = onDismiss,
+            )
+            key(total, initialStart) {
+                NumberField(
+                    label = stringResource(R.string.print_start_field),
+                    value = start,
+                    range = 1..total.coerceAtLeast(1),
+                    onValueChange = { start = it },
+                    onValidityChange = { startValid = it },
+                    valueInLabel = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            SheetActions(
+                onCancel = onDismiss,
+                onApply = { onPrint(start - 1) },
+                applyEnabled = total > 0 && startValid,
+                applyText = stringResource(R.string.action_print),
+            )
         }
     }
 }

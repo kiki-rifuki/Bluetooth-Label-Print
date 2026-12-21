@@ -107,6 +107,7 @@ fun App(model: AppViewModel) {
     }
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var pickingPrinter by rememberSaveable { mutableStateOf(false) }
+    var showPrint by rememberSaveable { mutableStateOf(false) }
     val settings = model.settings
 
     LaunchedEffect(model.printState) {
@@ -159,8 +160,11 @@ fun App(model: AppViewModel) {
     }
 
     val startPrint = {
-        val resume = (model.printState as? PrintState.Failed)?.printed ?: 0
-        if (ensureBluetooth()) model.print(resume)
+        if (model.files.isEmpty()) {
+            model.print(0)
+        } else {
+            showPrint = true
+        }
     }
 
     val openPrinter: () -> Unit = {
@@ -215,6 +219,19 @@ fun App(model: AppViewModel) {
 
             Screen.About -> AboutScreen(onBack = { screen = Screen.Home })
         }
+    }
+
+    if (showPrint) {
+        val resume = ((model.printState as? PrintState.Failed)?.printed ?: 0) + 1
+        PrintStartSheet(
+            total = model.labelTotal,
+            initialStart = resume,
+            onPrint = { startAt ->
+                showPrint = false
+                if (ensureBluetooth()) model.print(startAt)
+            },
+            onDismiss = { showPrint = false },
+        )
     }
 
     if (pickingPrinter) {
@@ -655,7 +672,7 @@ private fun HomeDock(
                 printing = printing,
                 labels = labels,
                 labelCounting = labelCounting,
-                enabled = !loadingFiles,
+                enabled = !loadingFiles && !labelCounting,
                 onPrint = onPrint,
                 onStop = onStop,
                 shape = groupShape(0, 2),

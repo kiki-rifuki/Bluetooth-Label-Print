@@ -77,6 +77,11 @@
     <string name="settings_crop_left">Potong kiri</string>
     <string name="settings_crop_right">Potong kanan</string>
     <string name="settings_skip_empty">Lewati sel kosong</string>
+    <string name="settings_auto_crop">AI Potong otomatis</string>
+    <string name="settings_auto_crop_desc">Deteksi isi PDF, buang sisi kosong, lalu tengahkan ke label.</string>
+    <string name="settings_auto_crop_active">AI Potong aktif: kolom, baris, dan margin diatur otomatis.</string>
+    <string name="settings_auto_crop_action">AI Potong</string>
+    <string name="settings_auto_crop_on">AI Aktif</string>
     <string name="settings_crop_card_title">Grid &amp; pemotongan sel</string>
     <string name="settings_crop_action">Potong</string>
     <string name="settings_crop_desc">Atur grid kolom, baris, margin, dan pemotongan tiap sel.</string>
@@ -117,6 +122,9 @@
 
     <string name="print_success">Selesai. %1$d label terkirim.</string>
     <string name="print_failed">Cetak gagal</string>
+    <string name="print_start_title">Mulai cetak</string>
+    <string name="print_start_desc">Ada %1$d label. Pilih label pertama yang mau dicetak.</string>
+    <string name="print_start_field">Label ke</string>
 
     <string name="error_range">Harus %1$d sampai %2$d</string>
     <string name="error_no_files">Pilih PDF dulu.</string>
@@ -124,6 +132,8 @@
     <string name="error_bluetooth">Bluetooth tidak aktif atau izin Bluetooth ditolak.</string>
     <string name="error_pdf">Ada PDF yang tidak bisa dibuka.</string>
     <string name="error_crop_too_big">Potong PDF terlalu besar, sel label jadi kosong.</string>
+    <string name="error_start_label">Nomor mulai harus 1 sampai %1$d.</string>
+    <string name="error_no_labels">Tidak ada label untuk dicetak.</string>
 
     <string name="about_title">About</string>
     <string name="about_open">Tentang aplikasi</string>

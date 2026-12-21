@@ -34,6 +34,7 @@ class SettingsStore(context: Context) {
             cropLeftMm = prefs.getInt("cropLeftMm", defaults.cropLeftMm),
             cropRightMm = prefs.getInt("cropRightMm", defaults.cropRightMm),
             skipEmpty = prefs.getBoolean("skipEmpty", defaults.skipEmpty),
+            autoCrop = prefs.getBoolean("autoCrop", defaults.autoCrop),
             bitmapMode = runCatching {
                 BitmapMode.valueOf(prefs.getString("bitmapMode", defaults.bitmapMode.name).orEmpty())
             }.getOrDefault(defaults.bitmapMode),
@@ -66,6 +67,7 @@ class SettingsStore(context: Context) {
             .putInt("cropLeftMm", settings.cropLeftMm)
             .putInt("cropRightMm", settings.cropRightMm)
             .putBoolean("skipEmpty", settings.skipEmpty)
+            .putBoolean("autoCrop", settings.autoCrop)
             .putString("bitmapMode", settings.bitmapMode.name)
             .putInt("threshold", settings.threshold)
             .putBoolean("invert", settings.invert)

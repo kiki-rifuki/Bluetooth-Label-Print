@@ -626,23 +626,31 @@ private fun CropSettings(
             title = stringResource(R.string.settings_section_crop),
             onApply = onApply,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            NumberField(
-                label = stringResource(R.string.settings_grid_cols),
-                value = settings.gridCols,
-                range = PrinterSettings.GRID_RANGE,
-                onValueChange = { onSettings(settings.copy(gridCols = it)) },
-                shape = groupShape(0, 2),
-                modifier = Modifier.weight(1f),
+        if (settings.autoCrop) {
+            Text(
+                text = stringResource(R.string.settings_auto_crop_active),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            NumberField(
-                label = stringResource(R.string.settings_grid_rows),
-                value = settings.gridRows,
-                range = PrinterSettings.GRID_RANGE,
-                onValueChange = { onSettings(settings.copy(gridRows = it)) },
-                shape = groupShape(1, 2),
-                modifier = Modifier.weight(1f),
-            )
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                NumberField(
+                    label = stringResource(R.string.settings_grid_cols),
+                    value = settings.gridCols,
+                    range = PrinterSettings.GRID_RANGE,
+                    onValueChange = { onSettings(settings.copy(gridCols = it)) },
+                    shape = groupShape(0, 2),
+                    modifier = Modifier.weight(1f),
+                )
+                NumberField(
+                    label = stringResource(R.string.settings_grid_rows),
+                    value = settings.gridRows,
+                    range = PrinterSettings.GRID_RANGE,
+                    onValueChange = { onSettings(settings.copy(gridRows = it)) },
+                    shape = groupShape(1, 2),
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -669,22 +677,36 @@ private fun CropSettings(
                 }
             }
             Surface(
-                onClick = onOpenCrop,
+                onClick = { onSettings(settings.copy(autoCrop = !settings.autoCrop)) },
                 shape = groupShape(1, 2),
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                color = if (settings.autoCrop) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.tertiaryContainer
+                },
+                contentColor = if (settings.autoCrop) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onTertiaryContainer
+                },
                 modifier = Modifier
-                    .width(80.dp)
+                    .width(104.dp)
                     .height(72.dp),
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_description),
-                        contentDescription = stringResource(R.string.settings_more_setting),
-                        modifier = Modifier.size(24.dp),
+                    Text(
+                        text = stringResource(
+                            if (settings.autoCrop) {
+                                R.string.settings_auto_crop_on
+                            } else {
+                                R.string.settings_auto_crop_action
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
                     )
                 }
             }
@@ -1205,6 +1227,29 @@ private fun CropSheet(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    SettingSwitch(
+                        label = stringResource(R.string.settings_auto_crop),
+                        checked = draft.autoCrop,
+                        onCheckedChange = { draft = draft.copy(autoCrop = it) },
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_auto_crop_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            if (!draft.autoCrop) {
+            Surface(
+                shape = CardShape,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
@@ -1275,6 +1320,7 @@ private fun CropSheet(
                         }
                     }
                 }
+            }
             }
 
             Surface(

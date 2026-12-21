@@ -17,6 +17,7 @@ object PdfLabels {
 
     private const val POSTSCRIPT_DPI = 72f
     private const val DPI = 203f
+    private const val AUTO_CROP_PADDING_MM = 2
 
     fun <T> withRenderer(context: Context, uri: Uri, block: (PdfRenderer) -> T): T {
         val descriptor = context.contentResolver.openFileDescriptor(uri, "r")
@@ -61,6 +62,19 @@ object PdfLabels {
             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
             return bitmap
         }
+    }
+
+    fun cells(page: Bitmap, settings: PrinterSettings): List<Box> {
+        if (!settings.autoCrop) return cells(page.width, page.height, settings)
+        val pixels = IntArray(page.width * page.height)
+        page.getPixels(pixels, 0, page.width, 0, 0, page.width, page.height)
+        val bounds = AutoCrop.detect(
+            pixels = pixels,
+            width = page.width,
+            height = page.height,
+            paddingPx = AUTO_CROP_PADDING_MM * PrinterSettings.DOTS_PER_MM,
+        )
+        return listOf(bounds ?: Box(0, 0, page.width, page.height))
     }
 
     fun cells(pageWidth: Int, pageHeight: Int, settings: PrinterSettings): List<Box> {

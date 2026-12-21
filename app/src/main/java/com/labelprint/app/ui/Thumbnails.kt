@@ -63,7 +63,7 @@ private fun load(context: Context, uri: String, settings: PrinterSettings): Imag
         if (renderer.pageCount == 0) return@withRenderer null
         val page = PdfLabels.renderPage(renderer, 0)
         try {
-            val cell = PdfLabels.cells(page.width, page.height, settings).firstOrNull()
+            val cell = PdfLabels.cells(page, settings).firstOrNull()
                 ?: return@withRenderer null
             val full = PdfLabels.previewBitmap(
                 PdfLabels.labelBytes(page, cell, settings),

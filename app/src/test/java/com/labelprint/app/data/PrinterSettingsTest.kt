@@ -13,6 +13,13 @@ class PrinterSettingsTest {
     }
 
     @Test
+    fun `auto crop uses one cell per page`() {
+        val settings = PrinterSettings(gridCols = 3, gridRows = 2, autoCrop = true)
+
+        assertEquals(1, settings.cellCount)
+    }
+
+    @Test
     fun `label count multiplies pages copies and cells`() {
         val files = listOf(
             PdfFileItem(id = 0, uri = "", name = "a", pageCount = 2, copies = 3),

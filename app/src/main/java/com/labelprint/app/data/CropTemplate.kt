@@ -26,6 +26,7 @@ data class CropTemplate(
         cropLeftMm = cropLeftMm,
         cropRightMm = cropRightMm,
         skipEmpty = skipEmpty,
+        autoCrop = false,
     )
 
     fun encode(): String = listOf(

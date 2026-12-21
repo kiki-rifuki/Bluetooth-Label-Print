@@ -22,6 +22,7 @@ import com.labelprint.app.pdf.PdfLabels
 import com.labelprint.app.pdf.Raster
 import com.labelprint.app.printer.BluetoothPrinter
 import com.labelprint.app.printer.Tspl
+import com.labelprint.app.printer.copiesForBlock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -236,7 +237,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val next = withContext(Dispatchers.IO) {
                     runCatching {
                         val page = renderPreviewPage(uri) ?: return@runCatching null
-                        val cell = PdfLabels.cells(page.width, page.height, current).firstOrNull()
+                        val cell = PdfLabels.cells(page, current).firstOrNull()
                             ?: return@runCatching null
                         val bytes = PdfLabels.labelBytes(page, cell, current)
                         val processed = PdfLabels.previewBitmap(bytes, current.labelWidthDots, current.labelHeightDots)
@@ -325,7 +326,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (current.skipEmpty && labelCounting) return
         val batch = files.toList()
         val planned = if (current.skipEmpty) labelTotal else labelCount(batch, current)
-        val from = startAt.coerceIn(0, planned)
+        if (planned <= 0) {
+            printState = PrintState.Failed(getString(R.string.error_no_labels), 0)
+            return
+        }
+        if (startAt !in 0 until planned) {
+            printState = PrintState.Failed(getString(R.string.error_start_label, planned), 0)
+            return
+        }
+        val from = startAt
         printState = PrintState.Running(from, planned)
         cancelRequested = false
 
@@ -346,17 +355,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                 for (index in 0 until renderer.pageCount) {
                                     val page = PdfLabels.renderPage(renderer, index)
                                     try {
-                                        for (cell in PdfLabels.cells(page.width, page.height, current)) {
+                                        for (cell in PdfLabels.cells(page, current)) {
                                             if (cancelRequested) throw PrintCancelled()
                                             val units = file.copies
-                                            if (processed + units <= from) {
-                                                processed += units
-                                                continue
-                                            }
                                             val pixels = PdfLabels.labelPixels(page, cell, current)
                                             if (current.skipEmpty && Raster.blank(pixels, current.threshold)) {
                                                 continue
                                             }
+                                            val emit = copiesForBlock(processed, units, from)
+                                            processed += units
+                                            if (emit == 0) continue
                                             val data = Raster.pack(
                                                 pixels = pixels,
                                                 width = width,
@@ -367,10 +375,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                             )
                                             BluetoothPrinter.write(
                                                 stream,
-                                                Tspl.label(width, height, data, units),
+                                                Tspl.label(width, height, data, emit),
                                             )
-                                            sent += units
-                                            processed += units
+                                            sent += emit
                                             printState = PrintState.Running(processed, planned)
                                         }
                                     } finally {
@@ -389,7 +396,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     if (it is PrintCancelled) {
                         PrintState.Idle
                     } else {
-                        PrintState.Failed(describe(it), processed)
+                        PrintState.Failed(describe(it), maxOf(from, processed))
                     }
                 },
             )

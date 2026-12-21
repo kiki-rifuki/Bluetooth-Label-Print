@@ -41,6 +41,7 @@ fun NumberField(
     value: Int,
     range: IntRange,
     onValueChange: (Int) -> Unit,
+    onValidityChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Number,
     height: Dp = 72.dp,
@@ -75,7 +76,10 @@ fun NumberField(
                 value = text,
                 onValueChange = { input ->
                     text = input
-                    input.toIntOrNull()?.takeIf { it in range }?.let(onValueChange)
+                    val parsedInput = input.toIntOrNull()
+                    val inputValid = parsedInput != null && parsedInput in range
+                    onValidityChange(inputValid)
+                    if (inputValid) onValueChange(parsedInput!!)
                 },
                 textStyle = labelStyle.copy(
                     color = when {

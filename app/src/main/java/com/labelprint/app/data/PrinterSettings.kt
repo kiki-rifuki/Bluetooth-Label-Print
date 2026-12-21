@@ -42,6 +42,7 @@ data class PrinterSettings(
     val cropLeftMm: Int = 0,
     val cropRightMm: Int = 0,
     val skipEmpty: Boolean = true,
+    val autoCrop: Boolean = false,
     val bitmapMode: BitmapMode = BitmapMode.Threshold,
     val threshold: Int = 128,
     val invert: Boolean = false,
@@ -52,7 +53,7 @@ data class PrinterSettings(
 ) {
     val labelWidthDots: Int get() = labelWidthMm * DOTS_PER_MM
     val labelHeightDots: Int get() = labelHeightMm * DOTS_PER_MM
-    val cellCount: Int get() = gridCols * gridRows
+    val cellCount: Int get() = if (autoCrop) 1 else gridCols * gridRows
 
     fun validated(): PrinterSettings = copy(
         labelWidthMm = labelWidthMm.coerceIn(WIDTH_RANGE),

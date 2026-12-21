@@ -53,6 +53,7 @@ class CropTemplateTest {
             bitmapMode = BitmapMode.Dither,
             threshold = 90,
             rotation = 90,
+            autoCrop = true,
         )
         val template = CropTemplate(
             id = 1,
@@ -84,5 +85,6 @@ class CropTemplateTest {
         assertEquals(3, applied.cropLeftMm)
         assertEquals(4, applied.cropRightMm)
         assertEquals(false, applied.skipEmpty)
+        assertEquals(false, applied.autoCrop)
     }
 }

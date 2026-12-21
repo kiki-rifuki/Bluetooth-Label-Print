@@ -6,63 +6,94 @@ object AutoCrop {
 
     private const val PAPER_PERCENTILE = 85
     private const val MIN_CONTRAST = 48
+    private const val MIN_COMPONENT_AREA_DIVISOR = 200_000
 
     fun detect(pixels: IntArray, width: Int, height: Int): Box? {
         if (width <= 0 || height <= 0 || pixels.size < width * height) return null
+        val total = width * height
 
-        val gray = ByteArray(width * height) { luminance(pixels[it]).toByte() }
         val histogram = IntArray(256)
-        for (value in gray) histogram[value.toInt() and 0xFF]++
-        val paper = percentile(histogram, width * height, PAPER_PERCENTILE)
+        for (i in 0 until total) histogram[luminance(pixels[i])]++
+        val paper = percentile(histogram, total, PAPER_PERCENTILE)
         val threshold = (paper - MIN_CONTRAST).coerceAtLeast(0)
 
-        val cols = IntArray(width)
-        val rows = IntArray(height)
-        for (y in 0 until height) {
-            val rowStart = y * width
-            for (x in 0 until width) {
-                if ((gray[rowStart + x].toInt() and 0xFF) <= threshold) {
-                    cols[x]++
-                    rows[y]++
+        val ink = ByteArray(total)
+        for (i in 0 until total) {
+            if (luminance(pixels[i]) <= threshold) ink[i] = 1
+        }
+
+        val minArea = max(2, total / MIN_COMPONENT_AREA_DIVISOR)
+        var left = Int.MAX_VALUE
+        var top = Int.MAX_VALUE
+        var right = -1
+        var bottom = -1
+        var stack = IntArray(64)
+
+        for (start in 0 until total) {
+            if (ink[start].toInt() == 0) continue
+            ink[start] = 0
+            var size = 1
+            var head = 0
+            stack[0] = start
+            var minX = width
+            var maxX = -1
+            var minY = height
+            var maxY = -1
+
+            while (head < size) {
+                val index = stack[head++]
+                val y = index / width
+                val x = index - y * width
+                if (x < minX) minX = x
+                if (x > maxX) maxX = x
+                if (y < minY) minY = y
+                if (y > maxY) maxY = y
+
+                if (x > 0) {
+                    val next = index - 1
+                    if (ink[next].toInt() != 0) {
+                        ink[next] = 0
+                        if (size == stack.size) stack = stack.copyOf(stack.size * 2)
+                        stack[size++] = next
+                    }
+                }
+                if (x + 1 < width) {
+                    val next = index + 1
+                    if (ink[next].toInt() != 0) {
+                        ink[next] = 0
+                        if (size == stack.size) stack = stack.copyOf(stack.size * 2)
+                        stack[size++] = next
+                    }
+                }
+                if (y > 0) {
+                    val next = index - width
+                    if (ink[next].toInt() != 0) {
+                        ink[next] = 0
+                        if (size == stack.size) stack = stack.copyOf(stack.size * 2)
+                        stack[size++] = next
+                    }
+                }
+                if (y + 1 < height) {
+                    val next = index + width
+                    if (ink[next].toInt() != 0) {
+                        ink[next] = 0
+                        if (size == stack.size) stack = stack.copyOf(stack.size * 2)
+                        stack[size++] = next
+                    }
                 }
             }
-        }
 
-        val minCol = max(2, height / 300)
-        val minRow = max(2, width / 300)
-        val runs = columnRuns(cols, minCol)
-        if (runs.isEmpty()) return null
-        val totalMass = runs.sumOf { it.mass }
-        val main = runs.maxByOrNull { it.mass }
-        val kept = if (main != null && main.mass * 100 >= totalMass * 85) {
-            runs.filter { it === main || it.mass * 100 >= totalMass * 2 }
-        } else {
-            runs
-        }
-        val left = kept.minOf { it.start }
-        val right = kept.maxOf { it.end }
-        val top = rows.indexOfFirst { it >= minRow }
-        val bottom = rows.indexOfLast { it >= minRow }
-        if (top < 0 || bottom < 0) return null
-        return Box(left, top, right, bottom + 1)
-    }
-
-    private fun columnRuns(cols: IntArray, minCol: Int): List<ColRun> = buildList {
-        var start = 0
-        var mass = 0
-        for (x in cols.indices) {
-            if (cols[x] >= minCol) {
-                if (mass == 0) start = x
-                mass += cols[x]
-            } else if (mass > 0) {
-                add(ColRun(start, x, mass))
-                mass = 0
+            if (size >= minArea) {
+                if (minX < left) left = minX
+                if (minY < top) top = minY
+                if (maxX > right) right = maxX
+                if (maxY > bottom) bottom = maxY
             }
         }
-        if (mass > 0) add(ColRun(start, cols.size, mass))
-    }
 
-    private data class ColRun(val start: Int, val end: Int, val mass: Int)
+        if (right < 0) return null
+        return Box(left, top, right + 1, bottom + 1)
+    }
 
     private fun percentile(histogram: IntArray, total: Int, percent: Int): Int {
         val target = total * percent / 100

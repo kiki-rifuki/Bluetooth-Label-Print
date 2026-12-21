@@ -57,6 +57,28 @@ class AutoCropTest {
     }
 
     @Test
+    fun `ignores dashed separator but keeps small content`() {
+        val width = 1200
+        val height = 1000
+        val pixels = IntArray(width * height) { white }
+        for (y in 100 until 500) {
+            for (x in 100 until 700) pixels[y * width + x] = black
+        }
+        for (y in 600 until 610) {
+            for (x in 100 until 110) pixels[y * width + x] = black
+        }
+        for (y in 100 until 900 step 10) {
+            for (dy in 0 until 2) {
+                for (dx in 0 until 2) pixels[(y + dy) * width + 800 + dx] = black
+            }
+        }
+
+        val bounds = AutoCrop.detect(pixels, width, height)
+
+        assertEquals(Box(100, 100, 702, 610), bounds)
+    }
+
+    @Test
     fun `blank page has no bounds`() {
         val pixels = IntArray(40 * 40) { white }
 

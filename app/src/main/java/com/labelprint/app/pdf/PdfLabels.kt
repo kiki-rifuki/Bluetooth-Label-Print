@@ -72,7 +72,6 @@ object PdfLabels {
             pixels = pixels,
             width = page.width,
             height = page.height,
-            paddingPx = AUTO_CROP_PADDING_MM * PrinterSettings.DOTS_PER_MM,
         )
         return listOf(bounds ?: Box(0, 0, page.width, page.height))
     }
@@ -110,6 +109,11 @@ object PdfLabels {
                 dstWidth = width,
                 dstHeight = height,
                 fill = settings.scaleMode == ScaleMode.Fill,
+                padding = if (settings.autoCrop) {
+                    AUTO_CROP_PADDING_MM * PrinterSettings.DOTS_PER_MM
+                } else {
+                    0
+                },
             )
 
             val canvas = Canvas(bitmap)

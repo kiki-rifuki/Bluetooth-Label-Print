@@ -88,6 +88,14 @@ class RasterTest {
     }
 
     @Test
+    fun `fit with padding leaves equal margins`() {
+        assertEquals(
+            Box(16, 16, 784, 1184),
+            Raster.fit(384, 584, 800, 1200, false, padding = 16),
+        )
+    }
+
+    @Test
     fun `blank follows the threshold setting`() {
         val pixels = IntArray(8) { 0xFF969696.toInt() }
 

@@ -49,16 +49,26 @@ object Raster {
         }
     }
 
-    fun fit(srcWidth: Int, srcHeight: Int, dstWidth: Int, dstHeight: Int, fill: Boolean): Box {
+    fun fit(
+        srcWidth: Int,
+        srcHeight: Int,
+        dstWidth: Int,
+        dstHeight: Int,
+        fill: Boolean,
+        padding: Int = 0,
+    ): Box {
         val sourceWidth = srcWidth.coerceAtLeast(1)
         val sourceHeight = srcHeight.coerceAtLeast(1)
-        val scaleX = dstWidth.toFloat() / sourceWidth
-        val scaleY = dstHeight.toFloat() / sourceHeight
+        val pad = padding.coerceAtLeast(0)
+        val innerWidth = (dstWidth - 2 * pad).coerceAtLeast(1)
+        val innerHeight = (dstHeight - 2 * pad).coerceAtLeast(1)
+        val scaleX = innerWidth.toFloat() / sourceWidth
+        val scaleY = innerHeight.toFloat() / sourceHeight
         val scale = if (fill) max(scaleX, scaleY) else min(scaleX, scaleY)
         val width = (sourceWidth * scale).roundToInt().coerceAtLeast(1)
         val height = (sourceHeight * scale).roundToInt().coerceAtLeast(1)
-        val left = (dstWidth - width) / 2
-        val top = (dstHeight - height) / 2
+        val left = pad + (innerWidth - width) / 2
+        val top = pad + (innerHeight - height) / 2
         return Box(left, top, left + width, top + height)
     }
 

@@ -7,7 +7,7 @@ object AutoCrop {
     private const val PAPER_PERCENTILE = 85
     private const val MIN_CONTRAST = 48
 
-    fun detect(pixels: IntArray, width: Int, height: Int, paddingPx: Int): Box? {
+    fun detect(pixels: IntArray, width: Int, height: Int): Box? {
         if (width <= 0 || height <= 0 || pixels.size < width * height) return null
 
         val gray = ByteArray(width * height) { luminance(pixels[it]).toByte() }
@@ -30,21 +30,39 @@ object AutoCrop {
 
         val minCol = max(2, height / 300)
         val minRow = max(2, width / 300)
-        val left = cols.indexOfFirst { it >= minCol }
-        if (left < 0) return null
-        val right = cols.indexOfLast { it >= minCol }
+        val runs = columnRuns(cols, minCol)
+        if (runs.isEmpty()) return null
+        val totalMass = runs.sumOf { it.mass }
+        val main = runs.maxByOrNull { it.mass }
+        val kept = if (main != null && main.mass * 100 >= totalMass * 85) {
+            runs.filter { it === main || it.mass * 100 >= totalMass * 2 }
+        } else {
+            runs
+        }
+        val left = kept.minOf { it.start }
+        val right = kept.maxOf { it.end }
         val top = rows.indexOfFirst { it >= minRow }
         val bottom = rows.indexOfLast { it >= minRow }
         if (top < 0 || bottom < 0) return null
-
-        val pad = paddingPx.coerceAtLeast(0)
-        return Box(
-            left = (left - pad).coerceAtLeast(0),
-            top = (top - pad).coerceAtLeast(0),
-            right = (right + 1 + pad).coerceAtMost(width),
-            bottom = (bottom + 1 + pad).coerceAtMost(height),
-        )
+        return Box(left, top, right, bottom + 1)
     }
+
+    private fun columnRuns(cols: IntArray, minCol: Int): List<ColRun> = buildList {
+        var start = 0
+        var mass = 0
+        for (x in cols.indices) {
+            if (cols[x] >= minCol) {
+                if (mass == 0) start = x
+                mass += cols[x]
+            } else if (mass > 0) {
+                add(ColRun(start, x, mass))
+                mass = 0
+            }
+        }
+        if (mass > 0) add(ColRun(start, cols.size, mass))
+    }
+
+    private data class ColRun(val start: Int, val end: Int, val mass: Int)
 
     private fun percentile(histogram: IntArray, total: Int, percent: Int): Int {
         val target = total * percent / 100

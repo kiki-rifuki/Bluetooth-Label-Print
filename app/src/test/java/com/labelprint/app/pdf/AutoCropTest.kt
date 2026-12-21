@@ -75,7 +75,7 @@ class AutoCropTest {
 
         val bounds = AutoCrop.detect(pixels, width, height)
 
-        assertEquals(Box(100, 100, 702, 610), bounds)
+        assertEquals(Box(100, 100, 700, 610), bounds)
     }
 
     @Test

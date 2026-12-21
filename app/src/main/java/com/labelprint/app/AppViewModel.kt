@@ -425,5 +425,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         else -> error.message ?: getString(R.string.error_bluetooth)
     }
 
-    private fun getString(id: Int): String = getApplication<Application>().getString(id)
+    private fun getString(id: Int, vararg args: Any): String =
+        getApplication<Application>().getString(id, *args)
 }

@@ -64,14 +64,12 @@ object BluetoothPrinter {
                 if (socket?.isConnected != true) runCatching { socket?.close() }
             }
         }
-        throw IOException(
-            buildString {
-                append(failures.joinToString("; "))
-                append(" | tipe=").append(device.type)
-                append(" bond=").append(device.bondState)
-                append(" spp=").append(device.uuids?.any { it.uuid == SPP_UUID } ?: "tidak diketahui")
-            }
-        )
+        val details = try {
+            " | tipe=${device.type} bond=${device.bondState} spp=${device.uuids?.any { it.uuid == SPP_UUID } ?: "tidak diketahui"}"
+        } catch (e: SecurityException) {
+            " | detail tidak tersedia"
+        }
+        throw IOException(failures.joinToString("; ") + details)
     }
 
     private fun adapter(context: Context): BluetoothAdapter? =

@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -86,6 +87,7 @@ private enum class Screen { Home, Settings, About }
 @Composable
 fun App(model: AppViewModel) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val picker = rememberLauncherForActivityResult(
@@ -95,7 +97,7 @@ fun App(model: AppViewModel) {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (!granted) {
-            scope.launch { snackbar.showSnackbar(context.getString(R.string.error_bluetooth)) }
+            scope.launch { snackbar.showSnackbar(resources.getString(R.string.error_bluetooth)) }
         }
     }
     fun ensureBluetooth(): Boolean {
@@ -114,11 +116,11 @@ fun App(model: AppViewModel) {
         val state = model.printState
         when (state) {
             is PrintState.Success -> {
-                snackbar.showSnackbar(context.getString(R.string.print_success, state.labels))
+                snackbar.showSnackbar(resources.getString(R.string.print_success, state.labels))
                 model.consumePrintMessage()
             }
             is PrintState.Failed -> {
-                snackbar.showSnackbar(context.getString(R.string.print_failed))
+                snackbar.showSnackbar(resources.getString(R.string.print_failed))
             }
             else -> { }
         }
@@ -134,8 +136,8 @@ fun App(model: AppViewModel) {
         model.removeFile(file.id)
         scope.launch {
             val result = snackbar.showSnackbar(
-                message = context.getString(R.string.file_deleted),
-                actionLabel = context.getString(R.string.action_undo),
+                message = resources.getString(R.string.file_deleted),
+                actionLabel = resources.getString(R.string.action_undo),
                 duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {
@@ -149,8 +151,8 @@ fun App(model: AppViewModel) {
         model.clearFiles()
         scope.launch {
             val result = snackbar.showSnackbar(
-                message = context.getString(R.string.files_cleared),
-                actionLabel = context.getString(R.string.action_undo),
+                message = resources.getString(R.string.files_cleared),
+                actionLabel = resources.getString(R.string.action_undo),
                 duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {

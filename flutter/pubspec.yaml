@@ -1,0 +1,28 @@
+name: labelprint
+description: Cetak label pengiriman dari PDF lewat Bluetooth ke printer thermal.
+publish_to: none
+version: 1.1.0+2
+
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Karla
+      fonts:
+        - asset: assets/fonts/karla-regular.ttf
+        - asset: assets/fonts/karla-800.ttf
+          weight: 800
+    - family: Oswald
+      fonts:
+        - asset: assets/fonts/oswald-700.ttf
+          weight: 700

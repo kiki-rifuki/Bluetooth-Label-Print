@@ -106,6 +106,16 @@ class RasterTest {
     }
 
     @Test
+    fun `dither boosts dark pixels`() {
+        val packed = Raster.pack(IntArray(256) { 0xFF808080.toInt() }, 16, 16, 128, true, false)
+        val whites = packed.sumOf { Integer.bitCount(it.toInt() and 0xFF) }
+        val total = 16 * 16
+        val dark = total - whites
+
+        assert(dark * 100 > total * 55) { "dark=$dark total=$total" }
+    }
+
+    @Test
     fun `blank follows the threshold setting`() {
         val pixels = IntArray(8) { 0xFF969696.toInt() }
 

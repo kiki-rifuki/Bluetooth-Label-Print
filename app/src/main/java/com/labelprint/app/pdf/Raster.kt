@@ -2,6 +2,7 @@ package com.labelprint.app.pdf
 
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
@@ -10,6 +11,8 @@ data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
 }
 
 object Raster {
+
+    private const val DITHER_GAMMA = 1.4
 
     fun cells(
         pageWidth: Int,
@@ -104,7 +107,11 @@ object Raster {
     ): ByteArray {
         val gray = IntArray(width * height) { luminance(pixels[it]) }
         val level = if (dither) 128 else threshold.coerceIn(0, 255)
-        if (dither) floydSteinberg(gray, width, height, level)
+        if (dither) {
+            val lut = IntArray(256) { (255.0 * (it / 255.0).pow(DITHER_GAMMA)).roundToInt() }
+            for (i in gray.indices) gray[i] = lut[gray[i]]
+            floydSteinberg(gray, width, height, level)
+        }
 
         val rowBytes = (width + 7) / 8
         val packed = ByteArray(rowBytes * height)

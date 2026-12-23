@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:labelprint/theme.dart';
 
@@ -19,7 +19,7 @@ void main() {
     expect(theme.splashFactory, NoSplash.splashFactory);
     expect(theme.highlightColor, Colors.transparent);
     expect(theme.scaffoldBackgroundColor, AppColors.bg);
-    expect(theme.fontFamily, 'Karla');
+    expect(AppTypography.body.fontFamily, 'Karla');
     expect(theme.colorScheme.primary, AppColors.lime);
   });
 }

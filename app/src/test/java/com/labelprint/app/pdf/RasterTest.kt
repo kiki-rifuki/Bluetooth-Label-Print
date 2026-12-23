@@ -96,6 +96,16 @@ class RasterTest {
     }
 
     @Test
+    fun `dither ignores threshold setting`() {
+        val pixels = IntArray(64) { 0xFF808080.toInt() }
+
+        assertArrayEquals(
+            Raster.pack(pixels, 8, 8, 40, true, false),
+            Raster.pack(pixels, 8, 8, 200, true, false),
+        )
+    }
+
+    @Test
     fun `blank follows the threshold setting`() {
         val pixels = IntArray(8) { 0xFF969696.toInt() }
 

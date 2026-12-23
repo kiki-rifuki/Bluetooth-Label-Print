@@ -103,7 +103,7 @@ object Raster {
         invert: Boolean,
     ): ByteArray {
         val gray = IntArray(width * height) { luminance(pixels[it]) }
-        val level = threshold.coerceIn(0, 255)
+        val level = if (dither) 128 else threshold.coerceIn(0, 255)
         if (dither) floydSteinberg(gray, width, height, level)
 
         val rowBytes = (width + 7) / 8

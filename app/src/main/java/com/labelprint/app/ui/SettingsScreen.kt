@@ -914,10 +914,12 @@ private fun BitmapSettings(
             itemHeight = 72.dp,
         )
 
-        ThresholdSlider(
-            value = settings.threshold,
-            onValueChange = { onSettings(settings.copy(threshold = it)) },
-        )
+        if (settings.bitmapMode == BitmapMode.Threshold) {
+            ThresholdSlider(
+                value = settings.threshold,
+                onValueChange = { onSettings(settings.copy(threshold = it)) },
+            )
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),

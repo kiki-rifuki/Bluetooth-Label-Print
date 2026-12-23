@@ -81,7 +81,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var previewGeneration = 0
     private var countJob: Job? = null
     private var countGeneration = 0
-    private var saveJob: Job? = null
     private var previewPage: Bitmap? = null
     private var previewPageUri: String? = null
     @Volatile
@@ -162,11 +161,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateSettings(value: PrinterSettings) {
         settings = value.validated()
-        saveJob?.cancel()
-        saveJob = viewModelScope.launch {
-            delay(250)
-            store.save(settings)
-        }
+        store.save(settings)
         updatePreview()
     }
 
@@ -195,7 +190,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
-        saveJob?.cancel()
         store.save(settings)
         super.onCleared()
     }

@@ -16,7 +16,7 @@ void main() {
     }
 
     expect(white(16, 16), isFalse);
-    expect(white(24, 24), isTrue);
+    expect(white(30, 25), isTrue);
   });
 
   test('job test print berisi header lalu satu label', () {

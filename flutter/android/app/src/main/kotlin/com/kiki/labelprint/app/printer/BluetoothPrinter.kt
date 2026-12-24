@@ -34,7 +34,6 @@ object BluetoothPrinter {
         val adapter = adapter(context) ?: throw IllegalStateException("Bluetooth tidak tersedia")
         if (!adapter.isEnabled) throw IllegalStateException("Bluetooth mati")
         val device = adapter.getRemoteDevice(address)
-        // shortcut: discovery tidak dibatalkan, tambah BLUETOOTH_SCAN kalau koneksi lambat saat app lain sedang scan
         connect(device).use { socket ->
             val stream = socket.outputStream
             write(stream)
@@ -52,6 +51,9 @@ object BluetoothPrinter {
     }
 
     private fun connect(device: BluetoothDevice): BluetoothSocket {
+        // shortcut: cancelDiscovery butuh BLUETOOTH_SCAN di Android 12+, izin belum diminta
+        runCatching { BluetoothAdapter.getDefaultAdapter()?.cancelDiscovery() }
+        runCatching { device.fetchUuidsWithSdp() }
         val failures = mutableListOf<String>()
         for (insecure in listOf(true, false)) {
             var socket: BluetoothSocket? = null
@@ -69,8 +71,22 @@ object BluetoothPrinter {
                 if (socket?.isConnected != true) runCatching { socket?.close() }
             }
         }
+        var fallback: BluetoothSocket? = null
+        try {
+            fallback = device.javaClass
+                .getMethod("createRfcommSocket", Int::class.javaPrimitiveType)
+                .invoke(device, 1) as BluetoothSocket
+            fallback.connect()
+            return fallback
+        } catch (e: Throwable) {
+            val cause = if (e is java.lang.reflect.InvocationTargetException) e.targetException else e
+            failures += "channel1 ${cause::class.java.simpleName}: ${cause.message}"
+        } finally {
+            if (fallback?.isConnected != true) runCatching { fallback?.close() }
+        }
         val details = try {
-            " | tipe=${device.type} bond=${device.bondState} spp=${device.uuids?.any { it.uuid == SPP_UUID } ?: "tidak diketahui"}"
+            val uuids = device.uuids?.joinToString(",") { it.uuid.toString() } ?: "kosong"
+            " | tipe=${device.type} bond=${device.bondState} spp=${device.uuids?.any { it.uuid == SPP_UUID } ?: "tidak diketahui"} uuids=$uuids"
         } catch (e: SecurityException) {
             " | detail tidak tersedia"
         }

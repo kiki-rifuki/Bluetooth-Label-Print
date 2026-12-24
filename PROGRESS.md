@@ -14,6 +14,7 @@ Dibaca di awal sesi.
 - Flow: tombol BT/CONNECT buka sheet "Pilih printer", pilih printer -> connect -> simpan ke SharedPreferences (`labelprint`, key sama dengan versi lama) -> toast "Printer tersambung". Sheet punya tombol TEST PRINT kalau printer sudah tersimpan; hasil kirim toast.
 - `Tspl` dan `PrinterSettings` label dasar di-port apa adanya; test print pakai bitmap pola (border, silang, checker) yang dikirim sebagai satu job header + label.
 - Sheet dan toast memakai animasi DESIGN.md serta reduce-motion; header About, TAMBAH PDF, dan isi tab setelan masih placeholder.
+- Connect diperkuat: cancelDiscovery, fetchUuidsWithSdp + daftar UUID di error, lalu fallback reflection `createRfcommSocket(1)`; socket gagal ditutup sebelum percobaan berikutnya.
 
 ## Tahap 1
 

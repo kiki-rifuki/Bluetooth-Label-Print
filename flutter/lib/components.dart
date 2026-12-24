@@ -208,3 +208,96 @@ class BoxCard extends StatelessWidget {
     );
   }
 }
+
+const sheetCurve = Cubic(0.2, 0.9, 0.25, 1.1);
+
+Future<T?> showAppSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
+  final duration = motionDuration(context, 320);
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.transparent,
+    barrierLabel: 'Tutup',
+    transitionDuration: duration,
+    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final scrim = CurvedAnimation(
+        parent: animation,
+        curve: const Interval(0, 0.625, curve: Curves.easeOut),
+      );
+      final slide = CurvedAnimation(parent: animation, curve: sheetCurve);
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: FadeTransition(
+              opacity: scrim,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).maybePop(),
+                child: ColoredBox(
+                  color: Colors.black.withValues(alpha: 0.67),
+                ),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 1),
+                end: Offset.zero,
+              ).animate(slide),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: SizedBox(width: double.infinity, child: child),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+class ToastBubble extends StatelessWidget {
+  const ToastBubble({
+    super.key,
+    required this.message,
+    required this.visible,
+  });
+
+  final String message;
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = motionDuration(context, 200);
+    return IgnorePointer(
+      child: AnimatedContainer(
+        duration: duration,
+        curve: Curves.easeOut,
+        transform: Matrix4.translationValues(0, visible ? 0 : 20, 0),
+        child: AnimatedOpacity(
+          duration: duration,
+          opacity: visible ? 1 : 0,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.text,
+              borderRadius: BorderRadius.circular(AppRadius.box),
+            ),
+            child: Text(
+              message,
+              style: AppTypography.body.copyWith(color: AppColors.bg),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

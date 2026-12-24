@@ -3,9 +3,17 @@
 Dibaca di awal sesi.
 
 - [x] Tahap 1: kerangka, tema, komponen, workflow build APK ke GitHub Release
-- [ ] Tahap 2: Bluetooth connect dan test print
+- [x] Tahap 2: Bluetooth connect dan test print
 - [ ] Tahap 3: PDF, preview, bitmap/dither, batch print
 - [ ] Tahap 4: label setting, Potong, AI Potong, About, popup, animasi
+
+## Tahap 2
+
+- Port `BluetoothPrinter.kt` ke native channel Flutter (`PrinterChannel` + `BluetoothPrinter` di `flutter/android`), tetap RFCOMM SPP, fallback insecure ke secure, tulis per 512 byte. Tidak ada dependency Bluetooth baru.
+- Permission `BLUETOOTH_CONNECT` diminta lewat native channel sebelum pilih printer; manifest membawa izin Bluetooth lama + baru.
+- Flow: tombol BT/CONNECT buka sheet "Pilih printer", pilih printer -> connect -> simpan ke SharedPreferences (`labelprint`, key sama dengan versi lama) -> toast "Printer tersambung". Sheet punya tombol TEST PRINT kalau printer sudah tersimpan; hasil kirim toast.
+- `Tspl` dan `PrinterSettings` label dasar di-port apa adanya; test print pakai bitmap pola (border, silang, checker) yang dikirim sebagai satu job header + label.
+- Sheet dan toast memakai animasi DESIGN.md serta reduce-motion; header About, TAMBAH PDF, dan isi tab setelan masih placeholder.
 
 ## Tahap 1
 

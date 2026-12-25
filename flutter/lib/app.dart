@@ -668,10 +668,15 @@ class _HomeView extends StatelessWidget {
             Row(
               children: [
                 const Text('Total Label', style: AppTypography.mutedBody),
-                const Spacer(),
-                Text(
-                  counting ? 'Menghitung label…' : '$labelTotal label',
-                  style: AppTypography.strong,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    counting ? 'Menghitung label…' : '$labelTotal label',
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.strong,
+                  ),
                 ),
               ],
             ),
@@ -744,8 +749,9 @@ class _FileCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Text('Salinan', style: AppTypography.mutedBody),
-              const Spacer(),
+              const Expanded(
+                child: Text('Salinan', style: AppTypography.mutedBody),
+              ),
               RoundButton(
                 semanticLabel: 'Kurangi salinan',
                 onTap: enabled && file.copies > 1

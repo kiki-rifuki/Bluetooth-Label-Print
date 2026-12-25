@@ -81,6 +81,8 @@ void main() {
     expect(find.text('Threshold'), findsNWidgets(2));
     expect(find.text('128'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Invert'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Invert'));
     await tester.pump();
     expect(find.text('On'), findsOneWidget);

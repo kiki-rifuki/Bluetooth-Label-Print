@@ -4,8 +4,17 @@ Dibaca di awal sesi.
 
 - [x] Tahap 1: kerangka, tema, komponen, workflow build APK ke GitHub Release
 - [x] Tahap 2: Bluetooth connect dan test print
-- [ ] Tahap 3: PDF, preview, bitmap/dither, batch print
+- [x] Tahap 3: PDF, preview, bitmap/dither, batch print
 - [ ] Tahap 4: label setting, Potong, AI Potong, About, popup, animasi
+
+## Tahap 3
+
+- Port native `PrinterSettings`, `SettingsStore`, `Raster`, `AutoCrop`, `PdfLabels`, `Tspl` ke `flutter/android`; `PdfChannel` menangani pilih banyak PDF (`ACTION_OPEN_DOCUMENT` + `EXTRA_ALLOW_MULTIPLE`, izin persisten), render preview, hitung label, simpan/muat setelan, dan `printBatch` dalam satu koneksi Bluetooth.
+- UI: home state kosong/ada file (daftar file, salinan 1-99, hapus, total label), tombol TAMBAH PDF/PRINT/HAPUS SEMUA; preview label di tab Label/Potong/Bitmap; tab Bitmap berisi Tampilan Asli/Hasil, Mode Dither/Threshold, Invert, dan threshold 0-255; APPLY menyimpan setelan lalu kembali ke home.
+- Batch print memakai `Raster.pack` 1-bit (threshold atau Floyd-Steinberg) dan `Tspl` yang sama dengan preview; error native diteruskan sebagai toast.
+- State printer: setelan dan printer dibaca saat app dibuka; alamat printer tersimpan langsung dianggap siap sehingga banner "Printer belum tersambung" tidak muncul dan cetak langsung memakai alamat itu tanpa connect manual.
+- Test Flutter: validasi/peta setelan, jumlah label, toggle Bitmap, persistensi printer via mock channel, alur tambah PDF + hitung label + print batch via mock channel. Test JUnit native di-port ke `flutter/android/app/src/test` (tidak dijalankan workflow CI yang hanya `flutter test`).
+- Keputusan scope: kontrol Label, Potong/AI Potong, transform (rotasi/skala/offset), About, dan popup lanjutan tetap ditunda ke Tahap 4; PRINT batch langsung berjalan tanpa sheet konfirmasi.
 
 ## Tahap 2
 

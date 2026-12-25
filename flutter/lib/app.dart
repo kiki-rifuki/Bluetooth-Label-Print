@@ -250,8 +250,9 @@ class _AppShellState extends State<AppShell> {
     _scheduleCount();
   }
 
-  void _toggleOriginal() {
-    setState(() => _showOriginal = !_showOriginal);
+  void _setOriginal(bool value) {
+    if (_showOriginal == value) return;
+    setState(() => _showOriginal = value);
     _schedulePreview(immediate: true);
   }
 
@@ -423,7 +424,7 @@ class _AppShellState extends State<AppShell> {
                                     previewBytes: _previewBytes,
                                     previewLoading: _previewLoading,
                                     showOriginal: _showOriginal,
-                                    onShowOriginal: _toggleOriginal,
+                                    onShowOriginal: _setOriginal,
                                     onSettingsChanged: _updateSettings,
                                     onApply: _applySettings,
                                   ),
